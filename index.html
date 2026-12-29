@@ -1,0 +1,895 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <title>Ne Giysem? Hava Durumu</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+    <style>
+        :root {
+            --bg: #eef5f7;
+            --card: #fff;
+            --ink: #12303a;
+            --mute: #5d7a85;
+            --accent: #e8743b;
+            --sky: #2b8fb3;
+            --line: #d3e3e8;
+            --good: #2d9d78;
+            --warn: #d9822b;
+            --bad: #d94848;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top,0px);
+            padding-bottom: env(safe-area-inset-bottom,0px)
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #0c1c22;
+                --card: #14292f;
+                --ink: #e6f2f5;
+                --mute: #8fb0ba;
+                --accent: #ff9a62;
+                --sky: #63c2e4;
+                --line: #264049;
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #0c1c22;
+            --card: #14292f;
+            --ink: #e6f2f5;
+            --mute: #8fb0ba;
+            --accent: #ff9a62;
+            --sky: #63c2e4;
+            --line: #264049;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html, body {
+            margin: 0
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: "Bricolage Grotesque",system-ui,sans-serif;
+            min-height: 100%;
+            transition: background .25s,color .25s
+        }
+
+        main {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 18px 16px 48px
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin: 0;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            gap: 6px
+        }
+
+        .icon-btn {
+            background: var(--card);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 8px 11px;
+            cursor: pointer;
+            font: inherit;
+            font-size: .95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px
+        }
+
+            .icon-btn:hover {
+                border-color: var(--sky)
+            }
+
+        /* Arama ve Şehir Seçici */
+        .search-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            position: relative
+        }
+
+            .search-row input {
+                flex: 1;
+                padding: 11px 12px;
+                border-radius: 12px;
+                border: 1px solid var(--line);
+                background: var(--card);
+                color: var(--ink);
+                font: inherit;
+                font-size: .95rem
+            }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 48px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            margin-top: 4px;
+            z-index: 10;
+            max-height: 200px;
+            overflow-y: auto;
+            box-shadow: 0 8px 24px rgba(0,0,0,.12);
+            display: none
+        }
+
+            .search-results div {
+                padding: 10px 12px;
+                cursor: pointer;
+                font-size: .9rem;
+                border-bottom: 1px solid var(--line)
+            }
+
+                .search-results div:last-child {
+                    border-bottom: 0
+                }
+
+                .search-results div:hover {
+                    background: var(--bg)
+                }
+
+        .city-row {
+            display: flex;
+            gap: 8px
+        }
+
+        select {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--card);
+            color: var(--ink);
+            font: inherit;
+            font-size: 1rem
+        }
+
+        /* Favori etiketleri */
+        .favs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px
+        }
+
+        .chip {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-size: .8rem;
+            color: var(--ink);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px
+        }
+
+            .chip.active {
+                border-color: var(--accent);
+                color: var(--accent);
+                font-weight: 600
+            }
+
+        /* Ana Sıcaklık */
+        .hero {
+            margin: 20px 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .temp {
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -.04em
+        }
+
+            .temp small {
+                font-size: 1.8rem;
+                color: var(--accent);
+                font-weight: 600
+            }
+
+        .hero-icon {
+            font-size: 4rem;
+            line-height: 1
+        }
+
+        .feels {
+            font-size: 1.05rem;
+            color: var(--mute);
+            margin-top: 6px
+        }
+
+            .feels b {
+                color: var(--ink)
+            }
+
+        /* Detay Kartları */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 10px
+        }
+
+        .m {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 12px 10px
+        }
+
+            .m span {
+                display: block;
+                font-size: .76rem;
+                color: var(--mute);
+                margin-bottom: 2px
+            }
+
+            .m b {
+                font-size: 1.25rem;
+                font-weight: 600
+            }
+
+            .m small {
+                display: block;
+                font-size: .72rem;
+                color: var(--mute);
+                margin-top: 2px
+            }
+
+        .bar {
+            height: 6px;
+            border-radius: 3px;
+            background: var(--line);
+            margin-top: 6px;
+            overflow: hidden
+        }
+
+            .bar i {
+                display: block;
+                height: 100%;
+                background: var(--sky);
+                width: 0;
+                transition: width .5s
+            }
+
+        /* Uyarı Şeridi (UV & Hava Kalitesi) */
+        .badge {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: .7rem;
+            font-weight: 600;
+            color: #fff;
+            margin-top: 4px
+        }
+
+            .badge.good {
+                background: var(--good)
+            }
+
+            .badge.warn {
+                background: var(--warn)
+            }
+
+            .badge.bad {
+                background: var(--bad)
+            }
+
+        /* Saatlik & 5 Günlük */
+        .section-title {
+            font-size: .82rem;
+            color: var(--mute);
+            margin: 20px 0 8px;
+            font-weight: 600
+        }
+
+        .hs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px
+        }
+
+        .h {
+            flex: 0 0 70px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 10px 4px;
+            text-align: center;
+            font-size: .78rem;
+            color: var(--mute)
+        }
+
+            .h .wi {
+                font-size: 1.25rem;
+                margin: 4px 0
+            }
+
+            .h b {
+                display: block;
+                font-size: 1.05rem;
+                color: var(--ink);
+                margin: 2px 0
+            }
+
+            .h i {
+                font-style: normal;
+                color: var(--sky);
+                font-size: .74rem
+            }
+
+        .daily {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 6px 12px
+        }
+
+        .d-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 2px;
+            border-bottom: 1px solid var(--line);
+            font-size: .9rem
+        }
+
+            .d-row:last-child {
+                border-bottom: 0
+            }
+
+        .d-day {
+            width: 85px;
+            font-weight: 600
+        }
+
+        .d-icon {
+            font-size: 1.2rem;
+            width: 30px;
+            text-align: center
+        }
+
+        .d-rain {
+            color: var(--sky);
+            font-size: .8rem;
+            width: 54px
+        }
+
+        .d-temps {
+            text-align: right;
+            font-weight: 600
+        }
+
+            .d-temps span {
+                color: var(--mute);
+                font-weight: 400;
+                margin-right: 6px
+            }
+
+        /* Kıyafet Kartı & Kişiselleştirme */
+        .wear {
+            margin-top: 20px;
+            background: var(--card);
+            border: 2px solid var(--accent);
+            border-radius: 18px;
+            padding: 18px
+        }
+
+            .wear h2 {
+                margin: 0 0 10px;
+                font-size: 1.15rem
+            }
+
+        .prefs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px
+        }
+
+            .prefs label {
+                font-size: .74rem;
+                color: var(--mute);
+                display: block;
+                margin-bottom: 4px
+            }
+
+            .prefs select {
+                padding: 8px 10px;
+                font-size: .88rem;
+                border-radius: 10px
+            }
+
+        .wear p {
+            margin: 0 0 14px;
+            line-height: 1.55;
+            min-height: 3em;
+            white-space: pre-wrap;
+            font-size: .96rem
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap
+        }
+
+        button.primary {
+            font: inherit;
+            font-weight: 600;
+            background: var(--accent);
+            color: #1b1208;
+            border: 0;
+            border-radius: 12px;
+            padding: 11px 18px;
+            cursor: pointer
+        }
+
+            button.primary:disabled {
+                opacity: .6
+            }
+
+        button:focus-visible, select:focus-visible, input:focus-visible {
+            outline: 3px solid var(--sky);
+            outline-offset: 2px
+        }
+
+        .note {
+            font-size: .78rem;
+            color: var(--mute);
+            margin-top: 14px;
+            min-height: 1.2em;
+            text-align: center
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <h1>Ne giysem?</h1>
+            <button id="themeBtn" class="icon-btn" aria-label="Temayı değiştir">🌓 Tema</button>
+        </header>
+
+        <!-- Şehir Arama -->
+        <div class="search-row">
+            <input type="text" id="searchInput" placeholder="Dünyadan herhangi bir şehir ara..." autocomplete="off">
+            <button id="favBtn" class="icon-btn" title="Favorilere ekle/çıkar">☆</button>
+            <div id="searchResults" class="search-results"></div>
+        </div>
+
+        <!-- Şehir Seçici -->
+        <div class="city-row">
+            <select id="city" aria-label="Şehir seç"></select>
+        </div>
+        <div id="favs" class="favs"></div>
+
+        <!-- Ana Sıcaklık -->
+        <section class="hero">
+            <div>
+                <div class="temp"><span id="t">--</span><small>°C</small></div>
+                <div class="feels">Hissedilen <b id="f">--°C</b> · <span id="d">--</span></div>
+            </div>
+            <div id="wIcon" class="hero-icon">⛅</div>
+        </section>
+
+        <!-- Detay Kartları (6'lı: Rüzgar+Yön, Yağmur, Nem, UV, Hava Kalitesi, Hissedilen Fark) -->
+        <section class="grid">
+            <div class="m"><span>Rüzgar</span><b id="w">--</b> km/s<small id="wDir">Yön: --</small></div>
+            <div class="m"><span>Yağmur</span><b id="r">--</b>%<div class="bar"><i id="rb"></i></div></div>
+            <div class="m"><span>Nem</span><b id="h">--</b>%</div>
+            <div class="m"><span>UV İndeksi</span><b id="uv">--</b><div id="uvBadge" class="badge good">--</div></div>
+            <div class="m"><span>Hava Kalitesi</span><b id="aqi">--</b><div id="aqiBadge" class="badge good">--</div></div>
+            <div class="m"><span>Gün Aralığı</span><b id="range">--</b><small>En düşük / yüksek</small></div>
+        </section>
+
+        <!-- 12 Saatlik Tahmin -->
+        <div class="section-title">Önümüzdeki 12 saat: hissedilen ve yağmur ihtimali</div>
+        <div class="hs" id="hs"></div>
+
+        <!-- 5 Günlük Tahmin -->
+        <div class="section-title">5 günlük tahmin</div>
+        <div class="daily" id="daily"></div>
+
+        <!-- Kıyafet Önerisi -->
+        <section class="wear">
+            <h2>Dışarı çıkarken</h2>
+            <div class="prefs">
+                <div>
+                    <label for="coldLevel">Üşüme düzeyin</label>
+                    <select id="coldLevel">
+                        <option value="cold">Çabuk üşürüm</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="warm">Sıcakkanlıyım</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="activity">Ne yapacaksın?</label>
+                    <select id="activity">
+                        <option value="daily" selected>Günlük / Okul / İş</option>
+                        <option value="sport">Spor / Yürüyüş</option>
+                        <option value="allday">Akşama kadar dışarıda</option>
+                        <option value="formal">Şık / Özel davet</option>
+                    </select>
+                </div>
+            </div>
+            <p id="out">Önerini almak için düğmeye bas.</p>
+            <div class="actions">
+                <button id="ask" class="primary">Ne giyeyim?</button>
+                <button id="copyBtn" class="icon-btn">📋 Kopyala</button>
+                <button id="shareBtn" class="icon-btn">📤 Paylaş</button>
+            </div>
+        </section>
+
+        <div class="note" id="note"></div>
+    </main>
+
+    <script>
+const CITIES={
+  "Bandırma":{lat:40.35,lon:27.97,demo:{t:14,f:11,w:22,wd:320,r:55,h:78,code:61,uv:2.4,aqi:34}},
+  "İstanbul":{lat:41.01,lon:28.98,demo:{t:12,f:8,w:28,wd:45,r:70,h:82,code:63,uv:1.8,aqi:58}},
+  "Ankara":{lat:39.93,lon:32.86,demo:{t:5,f:1,w:15,wd:270,r:20,h:60,code:3,uv:3.1,aqi:45}},
+  "İzmir":{lat:38.42,lon:27.14,demo:{t:19,f:18,w:12,wd:180,r:10,h:55,code:1,uv:5.5,aqi:40}},
+  "Antalya":{lat:36.90,lon:30.69,demo:{t:24,f:25,w:9,wd:150,r:5,h:50,code:0,uv:7.2,aqi:29}},
+  "Erzurum":{lat:39.90,lon:41.27,demo:{t:-7,f:-14,w:20,wd:350,r:35,h:70,code:71,uv:2.0,aqi:62}}
+};
+
+const $=id=>document.getElementById(id);
+let cur=null;
+let activeCity={name:"Bandırma",lat:40.35,lon:27.97};
+let favs=JSON.parse(localStorage.getItem("ng_favs")||'["Bandırma","İstanbul"]');
+
+// Tema Yönetimi
+const savedTheme=localStorage.getItem("ng_theme");
+if(savedTheme)document.documentElement.setAttribute("data-theme",savedTheme);
+$("themeBtn").onclick=()=>{
+  const curTheme=document.documentElement.getAttribute("data-theme");
+  const isDark=curTheme==="dark"||(!curTheme&&window.matchMedia("(prefers-color-scheme:dark)").matches);
+  const next=isDark?"light":"dark";
+  document.documentElement.setAttribute("data-theme",next);
+  localStorage.setItem("ng_theme",next);
+};
+
+// Yardımcılar
+function wmoIcon(c){
+  if(c===0)return "☀️";
+  if(c<=2)return "⛅";
+  if(c===3)return "☁️";
+  if(c>=45&&c<=48)return "🌫️";
+  if(c>=51&&c<=67)return "🌧️";
+  if(c>=71&&c<=77)return "❄️";
+  if(c>=80&&c<=82)return "🌦️";
+  if(c>=95)return "⛈️";
+  return "⛅";
+}
+function windDirText(deg){
+  const dirs=["K","KD","D","GD","G","GB","B","KB"];
+  return dirs[Math.round(((deg||0)%360)/45)%8];
+}
+function uvInfo(u){
+  if(u>=8)return{t:"Çok Yüksek",c:"bad"};
+  if(u>=6)return{t:"Yüksek",c:"warn"};
+  if(u>=3)return{t:"Orta",c:"warn"};
+  return{t:"Düşük",c:"good"};
+}
+function aqiInfo(a){
+  if(a>100)return{t:"Kötü",c:"bad"};
+  if(a>50)return{t:"Orta",c:"warn"};
+  return{t:"İyi",c:"good"};
+}
+function describe(d){
+  if(d.r>=60)return "yağışlı";
+  if(d.w>=30)return "rüzgarlı";
+  if(d.f<=5)return "soğuk";
+  if(d.f>=26)return "sıcak";
+  return "ılıman";
+}
+
+// Favoriler
+function renderFavs(){
+  const box=$("favs");box.innerHTML="";
+  favs.forEach(name=>{
+    const b=document.createElement("button");
+    b.className="chip"+(activeCity.name===name?" active":"");
+    b.textContent="★ "+name;
+    b.onclick=()=>{
+      if(CITIES[name])selectCity(name,CITIES[name].lat,CITIES[name].lon);
+      else{
+        const saved=JSON.parse(localStorage.getItem("ng_custom_cities")||"{}");
+        if(saved[name])selectCity(name,saved[name].lat,saved[name].lon);
+      }
+    };
+    box.appendChild(b);
+  });
+  const isFav=favs.includes(activeCity.name);
+  $("favBtn").textContent=isFav?"★":"☆";
+  $("favBtn").style.color=isFav?"var(--accent)":"var(--ink)";
+}
+$("favBtn").onclick=()=>{
+  const name=activeCity.name;
+  if(!name||name==="Konumum")return;
+  if(favs.includes(name))favs=favs.filter(x=>x!==name);
+  else favs.push(name);
+  localStorage.setItem("ng_favs",JSON.stringify(favs));
+  renderFavs();
+};
+
+// Şehir Seçici
+const sel=$("city");
+function initSelect(){
+  sel.innerHTML="";
+  const lo=document.createElement("option");lo.value="__loc";lo.textContent="📍 Konumum";sel.appendChild(lo);
+  Object.keys(CITIES).forEach(n=>{
+    const o=document.createElement("option");o.value=o.textContent=n;sel.appendChild(o);
+  });
+  sel.value="Bandırma";
+}
+initSelect();
+
+function selectCity(name,lat,lon){
+  activeCity={name,lat,lon};
+  if([...sel.options].some(o=>o.value===name))sel.value=name;
+  renderFavs();
+  load(activeCity);
+}
+
+// Şehir Arama (Open-Meteo Geocoding API)
+let searchTimer=null;
+$("searchInput").addEventListener("input",e=>{
+  clearTimeout(searchTimer);
+  const q=e.target.value.trim();
+  const resBox=$("searchResults");
+  if(q.length<2){resBox.style.display="none";return;}
+  searchTimer=setTimeout(async()=>{
+    try{
+      const u=`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=tr&format=json`;
+      const j=await (await fetch(u)).json();
+      resBox.innerHTML="";
+      if(!j.results||!j.results.length){resBox.style.display="none";return;}
+      j.results.forEach(item=>{
+        const div=document.createElement("div");
+        const label=item.name+(item.admin1?", "+item.admin1:"")+" ("+(item.country_code||"")+")";
+        div.textContent=label;
+        div.onclick=()=>{
+          const custom=JSON.parse(localStorage.getItem("ng_custom_cities")||"{}");
+          custom[item.name]={lat:item.latitude,lon:item.longitude};
+          localStorage.setItem("ng_custom_cities",JSON.stringify(custom));
+          resBox.style.display="none";
+          $("searchInput").value="";
+          selectCity(item.name,item.latitude,item.longitude);
+        };
+        resBox.appendChild(div);
+      });
+      resBox.style.display="block";
+    }catch(err){resBox.style.display="none";}
+  },350);
+});
+document.addEventListener("click",e=>{
+  if(!e.target.closest(".search-row"))$("searchResults").style.display="none";
+});
+
+// Çizim Fonksiyonları
+function drawHours(a){
+  const e=$("hs");e.innerHTML="";
+  a.forEach((x,i)=>{
+    const d=document.createElement("div");d.className="h";
+    d.innerHTML=`<span>${i?String(x.h).padStart(2,"0")+":00":"Şimdi"}</span>
+                 <div class="wi">${wmoIcon(x.code)}</div>
+                 <b>${Math.round(x.f)}°</b>
+                 <i>💧${Math.round(x.r)}%</i>`;
+    e.appendChild(d);
+  });
+}
+function drawDaily(a){
+  const e=$("daily");e.innerHTML="";
+  const days=["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
+  a.forEach((x,i)=>{
+    const row=document.createElement("div");row.className="d-row";
+    const dt=new Date(x.date);
+    const label=i===0?"Bugün":days[dt.getDay()];
+    row.innerHTML=`<span class="d-day">${label}</span>
+                   <span class="d-icon">${wmoIcon(x.code)}</span>
+                   <span class="d-rain">💧${Math.round(x.r)}%</span>
+                   <span class="d-temps"><span>${Math.round(x.min)}°</span>${Math.round(x.max)}°</span>`;
+    e.appendChild(row);
+  });
+}
+function show(d,live){
+  cur=d;
+  drawHours(d.hrs||[]);
+  drawDaily(d.daily||[]);
+  $("t").textContent=Math.round(d.t);
+  $("f").textContent=Math.round(d.f)+"°C";
+  $("d").textContent=describe(d);
+  $("wIcon").textContent=wmoIcon(d.code);
+  $("w").textContent=Math.round(d.w);
+  $("wDir").textContent="Yön: "+windDirText(d.wd);
+  $("r").textContent=Math.round(d.r);
+  $("rb").style.width=Math.min(100,Math.max(0,d.r))+"%";
+  $("h").textContent=Math.round(d.h);
+
+  const uv=d.uv??0,uvi=uvInfo(uv);
+  $("uv").textContent=uv.toFixed(1);
+  $("uvBadge").textContent=uvi.t;$("uvBadge").className="badge "+uvi.c;
+
+  const aqi=d.aqi??35,aqiI=aqiInfo(aqi);
+  $("aqi").textContent=Math.round(aqi);
+  $("aqiBadge").textContent=aqiI.t;$("aqiBadge").className="badge "+aqiI.c;
+
+  if(d.daily&&d.daily.length){
+    $("range").textContent=Math.round(d.daily[0].min)+"° / "+Math.round(d.daily[0].max)+"°";
+  }
+  $("out").textContent="Önerini almak için düğmeye bas.";
+  $("note").textContent=live?`Canlı veri: Open-Meteo (${activeCity.name})`:"Çevrimdışı/önizleme: örnek veri gösteriliyor.";
+}
+
+// Demo Veri Oluşturucu
+function demoData(base){
+  const h0=new Date().getHours(),hrs=[];
+  for(let i=0;i<12;i++){
+    const k=(h0+i)%24,v=Math.sin((k-9)/24*2*Math.PI);
+    hrs.push({h:k,t:base.t+v*4,f:base.f+v*4,r:Math.max(0,Math.min(100,base.r+(i-6)*4)),code:base.code});
+  }
+  const daily=[];
+  for(let i=0;i<5;i++){
+    const dt=new Date(Date.now()+i*86400000);
+    daily.push({date:dt.toISOString(),min:base.t-4+i%2,max:base.t+4-i%2,r:Math.max(0,Math.min(100,base.r+(i-2)*10)),code:base.code});
+  }
+  return {...base,hrs,daily};
+}
+
+// Konum ve Veri Çekme
+function getPos(){
+  return new Promise((res,rej)=>{
+    if(!navigator.geolocation)return rej();
+    navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude}),rej,{timeout:8000});
+  });
+}
+async function load(cityObj){
+  let c=cityObj||activeCity,noLoc=false;
+  if(sel.value==="__loc"&&!cityObj){
+    try{const p=await getPos();c={name:"Konumum",lat:p.lat,lon:p.lon};activeCity=c;}
+    catch(e){noLoc=true;activeCity={name:"Bandırma",...CITIES["Bandırma"]};}
+  }
+  const fallback=(CITIES[activeCity.name]||CITIES["Bandırma"]).demo;
+  try{
+    if(noLoc)throw new Error("loc");
+    const wUrl=`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,relative_humidity_2m,weather_code&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&forecast_days=5&timezone=auto`;
+    const aUrl=`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.lat}&longitude=${c.lon}&current=european_aqi`;
+    const [wj,aj]=await Promise.all([
+      fetch(wUrl).then(r=>r.json()),
+      fetch(aUrl).then(r=>r.json()).catch(()=>({current:{european_aqi:35}}))
+    ]);
+    const hr=new Date().getHours(),H=wj.hourly,D=wj.daily;
+    const hrs=[];
+    for(let i=0;i<12;i++){
+      const k=hr+i;
+      hrs.push({h:k%24,t:H.temperature_2m[k],f:H.apparent_temperature[k],r:H.precipitation_probability[k]||0,code:H.weather_code[k]||0});
+    }
+    const daily=[];
+    for(let i=0;i<5;i++){
+      daily.push({date:D.time[i],min:D.temperature_2m_min[i],max:D.temperature_2m_max[i],r:D.precipitation_probability_max[i]||0,code:D.weather_code[i]||0});
+    }
+    show({
+      t:wj.current.temperature_2m,
+      f:wj.current.apparent_temperature,
+      w:wj.current.wind_speed_10m,
+      wd:wj.current.wind_direction_10m,
+      h:wj.current.relative_humidity_2m,
+      code:wj.current.weather_code,
+      r:H.precipitation_probability[hr]||0,
+      uv:D.uv_index_max[0]||0,
+      aqi:aj.current?.european_aqi||35,
+      hrs,daily
+    },true);
+  }catch(e){
+    show(demoData(fallback),false);
+    if(noLoc)$("note").textContent="Konum izni alınamadı, örnek veri gösteriliyor.";
+  }
+  renderFavs();
+}
+
+// Kural Tabanlı Kıyafet Önerisi (Yedek)
+function rules(d){
+  const cold=$("coldLevel").value;
+  const act=$("activity").value;
+  let adj=0;
+  if(cold==="cold")adj=-3;
+  else if(cold==="warm")adj=3;
+  const eff=d.f+adj;
+
+  const p=[];
+  if(eff<=0)p.push("Kalın mont, atkı, bere ve eldiven şart; altına termal giy.");
+  else if(eff<=8)p.push("Kalın mont, kazak ve uzun pantolon giy; bere iyi gider.");
+  else if(eff<=15)p.push("Ceket veya hırka ile uzun kollu bir şey giy.");
+  else if(eff<=22)p.push("İnce bir ceket yeter; tişört üstüne hırka alabilirsin.");
+  else p.push("Tişört ve rahat, ince kumaşlar yeterli.");
+
+  if(d.uv>=6)p.push("UV indeksi yüksek: güneş kremi, gözlük ve şapka önerilir.");
+  if(d.r>=50)p.push("Yağmur ihtimali yüksek: şemsiye veya yağmurluk al.");
+  if(d.w>=25)p.push("Rüzgar sert, rüzgar geçirmeyen bir dış katman seç.");
+  if(d.aqi>80)p.push("Hava kalitesi düşük, açık havada uzun süreli efordan kaçın.");
+
+  if(act==="sport")p.push("Spor için ter tutmayan, nefes alabilen katmanlar tercih et.");
+  else if(act==="allday")p.push("Akşama kadar dışarıda olacaksan çıkarılabilir bir üst katman al.");
+  else if(act==="formal")p.push("Şık bir kaban veya trençkot ile kombinini tamamlayabilirsin.");
+
+  return p.join(" ");
+}
+
+// Kıyafet Önerisi Butonu (AI + Yedek Kural)
+$("ask").onclick=async()=>{
+  if(!cur)return;
+  const b=$("ask"),o=$("out");b.disabled=true;o.textContent="Düşünüyorum…";
+  const d=cur;
+  const coldMap={cold:"çabuk üşüyen biri",normal:"normal üşüyen biri",warm:"sıcakkanlı biri"};
+  const actMap={daily:"günlük/okul/iş",sport:"spor veya yürüyüş",allday:"akşama kadar dışarıda",formal:"şık/özel davet"};
+  const H=d.hrs&&d.hrs.length?d.hrs:[{f:d.f,r:d.r}];
+  const mn=Math.min(...H.map(x=>x.f)),mx=Math.max(...H.map(x=>x.f)),mr=Math.max(...H.map(x=>x.r));
+
+  try{
+    if(typeof claude==="undefined")throw new Error("no_ai");
+    const s=await claude.use("sample");
+    if(!s)throw new Error("none");
+    const q=`Sen samimi bir kıyafet danışmanısın. Türkçe, en fazla 3 kısa cümleyle, emojisiz yanıt ver. Kullanıcı ${coldMap[$("coldLevel").value]} ve planı: ${actMap[$("activity").value]}. Hava: sıcaklık ${Math.round(d.t)}°C, hissedilen ${Math.round(d.f)}°C, rüzgar ${Math.round(d.w)} km/s, yağmur ihtimali %${Math.round(d.r)}, nem %${Math.round(d.h)}, UV ${d.uv}, hava kalitesi (AQI) ${d.aqi}. Önümüzdeki 12 saatte hissedilen ${Math.round(mn)}–${Math.round(mx)}°C arası, en yüksek yağmur ihtimali %${Math.round(mr)}. Buna göre ne giymeli ve hangi aksesuarları almalı?`;
+    await s(q,{modelTier:"quick",onText:({text})=>{o.textContent=text}});
+  }catch(e){
+    o.textContent=rules(d);
+  }
+  b.disabled=false;
+};
+
+// Kopyala ve Paylaş
+$("copyBtn").onclick=()=>{
+  const txt=`${activeCity.name} (${$("t").textContent}°C) için öneri: ${$("out").textContent}`;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const b=$("copyBtn");const old=b.textContent;b.textContent="✅ Kopyalandı";
+    setTimeout(()=>b.textContent=old,1600);
+  });
+};
+$("shareBtn").onclick=async()=>{
+  const txt=`${activeCity.name} (${$("t").textContent}°C) için Ne Giysem? önerisi:\n${$("out").textContent}`;
+  if(navigator.share){
+    try{await navigator.share({title:"Ne Giysem?",text:txt});}catch(e){}
+  }else{
+    navigator.clipboard.writeText(txt);
+    alert("Paylaşım desteklenmiyor, öneri panoya kopyalandı!");
+  }
+};
+
+sel.onchange=()=>{
+  if(sel.value==="__loc")load();
+  else selectCity(sel.value,CITIES[sel.value].lat,CITIES[sel.value].lon);
+};
+
+load(activeCity);
+    </script>
+</body>
+</html>
