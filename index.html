@@ -1,895 +1,2313 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="utf-8">
-    <title>Ne Giysem? Hava Durumu</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
-    <style>
-        :root {
-            --bg: #eef5f7;
-            --card: #fff;
-            --ink: #12303a;
-            --mute: #5d7a85;
-            --accent: #e8743b;
-            --sky: #2b8fb3;
-            --line: #d3e3e8;
-            --good: #2d9d78;
-            --warn: #d9822b;
-            --bad: #d94848;
-            box-sizing: border-box;
-            padding-top: env(safe-area-inset-top,0px);
-            padding-bottom: env(safe-area-inset-bottom,0px)
-        }
+<meta charset="utf-8">
+<title>Ne Giysem? — Hava Durumu, Gardırop ve Pinterest Kombin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Kişiselleştirilmiş hava durumu, hassas üşüme derecesi, dijital gardırop ve Pinterest kombin ilhamı uygulaması.">
+<meta name="theme-color" content="#eef5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1c22" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%85%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&display=swap">
+<style>
+/* ==========================================================================
+   1. DESIGN TOKENS & TEMA DEĞİŞKENLERİ (Açık / Koyu Sistem + Manuel Geçiş)
+   ========================================================================== */
+:root{
+  --bg:#eef5f7;
+  --card:#ffffff;
+  --card-soft:#f6fafb;
+  --ink:#12303a;
+  --mute:#5d7a85;
+  --accent:#e8743b;
+  --accent-ink:#1b1208;
+  --sky:#2b8fb3;
+  --line:#d3e3e8;
+  --good:#2d9d78;
+  --warn:#d9822b;
+  --bad:#d94848;
+  --pin:#e60023;
+  --shadow:0 8px 24px rgba(18,48,58,.06);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1c22;
+    --card:#14292f;
+    --card-soft:#102228;
+    --ink:#e6f2f5;
+    --mute:#8fb0ba;
+    --accent:#ff9a62;
+    --accent-ink:#1b1208;
+    --sky:#63c2e4;
+    --line:#264049;
+    --pin:#ff4757;
+    --shadow:0 10px 28px rgba(0,0,0,.28);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1c22;
+  --card:#14292f;
+  --card-soft:#102228;
+  --ink:#e6f2f5;
+  --mute:#8fb0ba;
+  --accent:#ff9a62;
+  --accent-ink:#1b1208;
+  --sky:#63c2e4;
+  --line:#264049;
+  --pin:#ff4757;
+  --shadow:0 10px 28px rgba(0,0,0,.28);
+}
 
-        @media (prefers-color-scheme:dark) {
-            :root:not([data-theme="light"]) {
-                --bg: #0c1c22;
-                --card: #14292f;
-                --ink: #e6f2f5;
-                --mute: #8fb0ba;
-                --accent: #ff9a62;
-                --sky: #63c2e4;
-                --line: #264049;
-            }
-        }
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Bricolage Grotesque",system-ui,-apple-system,sans-serif;
+  min-height:100vh;
+  transition:background .25s,color .25s;
+}
+main{
+  width:100%;
+  max-width:560px;
+  margin:0 auto;
+  padding:16px 16px 64px;
+}
 
-        :root[data-theme="dark"] {
-            --bg: #0c1c22;
-            --card: #14292f;
-            --ink: #e6f2f5;
-            --mute: #8fb0ba;
-            --accent: #ff9a62;
-            --sky: #63c2e4;
-            --line: #264049;
-        }
+/* ==========================================================================
+   2. ÜST BAŞLIK & SEKME GEZİNTİSİ (Hava & Kombin / Gardırop / Pinterest)
+   ========================================================================== */
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+}
+h1{
+  font-size:1.35rem;
+  font-weight:800;
+  margin:0;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.header-actions{display:flex;gap:8px;align-items:center}
+.icon-btn{
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:9px 12px;
+  cursor:pointer;
+  font:inherit;
+  font-size:.88rem;
+  font-weight:600;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  transition:border-color .2s,transform .1s;
+}
+.icon-btn:hover{border-color:var(--sky)}
+.icon-btn:active{transform:scale(.97)}
 
-        * {
-            box-sizing: border-box
-        }
+.tabs{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:4px;
+  background:var(--card);
+  border:1px solid var(--line);
+  padding:5px;
+  border-radius:14px;
+  margin-bottom:14px;
+}
+.tab-btn{
+  border:0;
+  background:transparent;
+  color:var(--mute);
+  font:inherit;
+  font-size:.76rem;
+  font-weight:700;
+  padding:10px 2px;
+  border-radius:10px;
+  cursor:pointer;
+  transition:background .2s,color .2s;
+  white-space:nowrap;
+}
+.tab-btn.active{
+  background:var(--accent);
+  color:var(--accent-ink);
+}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
 
-        html, body {
-            margin: 0
-        }
+/* ==========================================================================
+   3. ŞEHİR ARAMA, SEÇİCİ VE FAVORİLER
+   ========================================================================== */
+.search-row{display:flex;gap:8px;margin-bottom:8px;position:relative}
+.search-row input, .form-input{
+  flex:1;
+  width:100%;
+  padding:11px 12px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink);
+  font:inherit;
+  font-size:.94rem;
+}
+.search-results{
+  position:absolute;
+  top:100%;
+  left:0;
+  right:48px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  margin-top:4px;
+  z-index:20;
+  max-height:220px;
+  overflow-y:auto;
+  box-shadow:var(--shadow);
+  display:none;
+}
+.search-results div{
+  padding:10px 12px;
+  cursor:pointer;
+  font-size:.9rem;
+  border-bottom:1px solid var(--line);
+}
+.search-results div:last-child{border-bottom:0}
+.search-results div:hover{background:var(--bg)}
 
-        body {
-            background: var(--bg);
-            color: var(--ink);
-            font-family: "Bricolage Grotesque",system-ui,sans-serif;
-            min-height: 100%;
-            transition: background .25s,color .25s
-        }
+.city-row{display:flex;gap:8px}
+select{
+  width:100%;
+  padding:11px 12px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink);
+  font:inherit;
+  font-size:.96rem;
+}
 
-        main {
-            max-width: 520px;
-            margin: 0 auto;
-            padding: 18px 16px 48px
-        }
+.favs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:6px 12px;
+  font:inherit;
+  font-size:.8rem;
+  color:var(--ink);
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  transition:border-color .2s;
+}
+.chip.active{border-color:var(--accent);color:var(--accent);font-weight:700}
 
-        header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 14px
-        }
+/* ==========================================================================
+   4. HAVA DURUMU KARTLARI (HERO, 6'LI IZGARA, 12 SAAT, 5 GÜN)
+   ========================================================================== */
+.hero{
+  margin:18px 0 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.temp{font-size:4.6rem;font-weight:800;line-height:1;letter-spacing:-.04em}
+.temp small{font-size:1.75rem;color:var(--accent);font-weight:700}
+.hero-icon{font-size:3.8rem;line-height:1;flex-shrink:0}
+.feels{font-size:1rem;color:var(--mute);margin-top:6px}
+.feels b{color:var(--ink)}
 
-        h1 {
-            font-size: 1.25rem;
-            font-weight: 800;
-            margin: 0;
-            color: var(--ink);
-            display: flex;
-            align-items: center;
-            gap: 6px
-        }
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.m{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:12px 10px;
+  min-width:0;
+}
+.m span{display:block;font-size:.75rem;color:var(--mute);margin-bottom:2px}
+.m b{font-size:1.18rem;font-weight:700}
+.m small{display:block;font-size:.72rem;color:var(--mute);margin-top:2px}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sky);width:0;transition:width .5s}
 
-        .icon-btn {
-            background: var(--card);
-            color: var(--ink);
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            padding: 8px 11px;
-            cursor: pointer;
-            font: inherit;
-            font-size: .95rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px
-        }
+.badge{
+  display:inline-block;
+  padding:2px 7px;
+  border-radius:6px;
+  font-size:.7rem;
+  font-weight:700;
+  color:#fff;
+  margin-top:4px;
+}
+.badge.good{background:var(--good)}
+.badge.warn{background:var(--warn)}
+.badge.bad{background:var(--bad)}
 
-            .icon-btn:hover {
-                border-color: var(--sky)
-            }
+.section-title{
+  font-size:.82rem;
+  color:var(--mute);
+  margin:18px 0 8px;
+  font-weight:700;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.hs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.h{
+  flex:0 0 70px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px 4px;
+  text-align:center;
+  font-size:.78rem;
+  color:var(--mute);
+}
+.h .wi{font-size:1.25rem;margin:4px 0}
+.h b{display:block;font-size:1.05rem;color:var(--ink);margin:2px 0}
+.h i{font-style:normal;color:var(--sky);font-size:.74rem}
 
-        /* Arama ve Şehir Seçici */
-        .search-row {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 8px;
-            position: relative
-        }
+.daily{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:6px 12px;
+}
+.d-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:9px 2px;
+  border-bottom:1px solid var(--line);
+  font-size:.9rem;
+}
+.d-row:last-child{border-bottom:0}
+.d-day{width:82px;font-weight:600}
+.d-icon{font-size:1.2rem;width:30px;text-align:center}
+.d-rain{color:var(--sky);font-size:.8rem;width:54px}
+.d-temps{text-align:right;font-weight:700}
+.d-temps span{color:var(--mute);font-weight:400;margin-right:6px}
 
-            .search-row input {
-                flex: 1;
-                padding: 11px 12px;
-                border-radius: 12px;
-                border: 1px solid var(--line);
-                background: var(--card);
-                color: var(--ink);
-                font: inherit;
-                font-size: .95rem
-            }
+/* ==========================================================================
+   5. HASSAS ÜŞÜME DERECESİ & DETAYLI KOMBİN KARTI
+   ========================================================================== */
+.wear{
+  margin-top:20px;
+  background:var(--card);
+  border:2px solid var(--accent);
+  border-radius:18px;
+  padding:18px;
+  box-shadow:var(--shadow);
+}
+.wear-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.wear h2{margin:0;font-size:1.18rem;font-weight:800}
+.pill-tag{
+  font-size:.74rem;
+  font-weight:700;
+  padding:4px 9px;
+  border-radius:999px;
+  background:var(--card-soft);
+  border:1px solid var(--line);
+  color:var(--sky);
+}
 
-        .search-results {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 48px;
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            margin-top: 4px;
-            z-index: 10;
-            max-height: 200px;
-            overflow-y: auto;
-            box-shadow: 0 8px 24px rgba(0,0,0,.12);
-            display: none
-        }
+/* Hassas 5 Kademeli Üşüme Sürgüsü */
+.sensitivity-box{
+  background:var(--card-soft);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:12px;
+  margin-bottom:12px;
+}
+.sens-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  font-size:.82rem;
+  margin-bottom:6px;
+}
+.sens-label{font-weight:700;color:var(--ink)}
+.sens-offset{font-weight:700;color:var(--accent);white-space:nowrap}
+input[type="range"]{
+  width:100%;
+  accent-color:var(--accent);
+  cursor:pointer;
+  margin:4px 0;
+}
+.sens-ticks{
+  display:flex;
+  justify-content:space-between;
+  font-size:.68rem;
+  color:var(--mute);
+  margin-top:2px;
+  gap:2px;
+}
+.sens-desc{
+  font-size:.78rem;
+  color:var(--mute);
+  margin-top:6px;
+  line-height:1.35;
+}
 
-            .search-results div {
-                padding: 10px 12px;
-                cursor: pointer;
-                font-size: .9rem;
-                border-bottom: 1px solid var(--line)
-            }
+.prefs-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:14px;
+}
+.prefs-row label{
+  font-size:.74rem;
+  color:var(--mute);
+  display:block;
+  margin-bottom:4px;
+  font-weight:600;
+}
+.prefs-row select{padding:9px 10px;font-size:.88rem;border-radius:10px}
 
-                .search-results div:last-child {
-                    border-bottom: 0
-                }
+/* Kombin Çıktı Alanı */
+.outfit-output{
+  background:var(--card-soft);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:14px;
+  line-height:1.55;
+  font-size:.92rem;
+  white-space:normal;
+}
+.outfit-output.is-plain{
+  white-space:pre-wrap;
+}
+.outfit-output h3{
+  margin:12px 0 6px;
+  font-size:.94rem;
+  color:var(--accent);
+}
+.outfit-output h3:first-child{margin-top:0}
+.outfit-pieces{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:8px 0 10px;
+}
+.piece-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:9px 10px;
+  font-size:.82rem;
+  min-width:0;
+}
+.piece-card small{display:block;color:var(--mute);font-size:.7rem;font-weight:600}
+.piece-card b{display:block;color:var(--ink);margin-top:2px;word-break:break-word}
 
-                .search-results div:hover {
-                    background: var(--bg)
-                }
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button.primary{
+  font:inherit;
+  font-weight:700;
+  background:var(--accent);
+  color:var(--accent-ink);
+  border:0;
+  border-radius:12px;
+  padding:12px 18px;
+  cursor:pointer;
+  flex:1;
+  min-width:160px;
+  transition:opacity .2s,transform .1s;
+}
+button.primary:active{transform:scale(.98)}
+button.primary:disabled{opacity:.6;cursor:wait}
+.pin-btn{
+  font:inherit;
+  font-weight:700;
+  background:var(--pin);
+  color:#fff;
+  border:0;
+  border-radius:11px;
+  padding:9px 14px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:.85rem;
+  text-decoration:none;
+  transition:opacity .2s,transform .1s;
+}
+.pin-btn:active{transform:scale(.98)}
 
-        .city-row {
-            display: flex;
-            gap: 8px
-        }
+/* ==========================================================================
+   6. GARDIROP BÖLÜMÜ STİLLERİ
+   ========================================================================== */
+.card-box{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:14px;
+}
+.card-box h2{margin:0 0 10px;font-size:1.08rem}
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:10px;
+}
+.form-grid .full{grid-column:1 / -1}
+.filter-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.wardrobe-list{display:flex;flex-direction:column;gap:8px}
+.w-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:var(--card-soft);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px 12px;
+}
+.w-item-info{display:flex;align-items:center;gap:10px;min-width:0}
+.color-dot{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  border:1px solid var(--line);
+  flex-shrink:0;
+}
+.w-item-title{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-item-meta{font-size:.75rem;color:var(--mute)}
+.del-btn{
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--bad);
+  border-radius:8px;
+  padding:6px 10px;
+  cursor:pointer;
+  font:inherit;
+  font-size:.78rem;
+  font-weight:700;
+  flex-shrink:0;
+}
 
-        select {
-            flex: 1;
-            padding: 12px;
-            border-radius: 12px;
-            border: 1px solid var(--line);
-            background: var(--card);
-            color: var(--ink);
-            font: inherit;
-            font-size: 1rem
-        }
+/* ==========================================================================
+   7. PINTEREST KOMBİN İLHAMI KARTLARI
+   ========================================================================== */
+.pin-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:10px;
+}
+.pin-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:15px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  box-shadow:var(--shadow);
+}
+.pin-visual{
+  height:126px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  color:#fff;
+  position:relative;
+}
+.pin-badge{
+  align-self:flex-start;
+  background:rgba(0,0,0,.35);
+  backdrop-filter:blur(4px);
+  padding:3px 8px;
+  border-radius:999px;
+  font-size:.7rem;
+  font-weight:700;
+}
+.pin-palette{display:flex;gap:5px}
+.pin-palette span{
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.8);
+}
+.pin-body{padding:11px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pin-body h3{margin:0;font-size:.9rem;line-height:1.25}
+.pin-body p{margin:0;font-size:.76rem;color:var(--mute);line-height:1.35;flex:1}
+.pin-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  background:var(--card-soft);
+  color:var(--pin);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:8px;
+  font-size:.78rem;
+  font-weight:700;
+  text-decoration:none;
+  margin-top:4px;
+}
+.pin-link:hover{border-color:var(--pin)}
 
-        /* Favori etiketleri */
-        .favs {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            margin-top: 8px
-        }
+.saved-pins{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.saved-pin-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  background:var(--card-soft);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:9px 11px;
+  font-size:.84rem;
+}
+.saved-pin-row a{
+  color:var(--sky);
+  font-weight:700;
+  text-decoration:none;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
 
-        .chip {
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 999px;
-            padding: 5px 11px;
-            font-size: .8rem;
-            color: var(--ink);
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px
-        }
+/* Toast Bildirimi (alert() yerine) */
+.toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%) translateY(90px);
+  background:var(--ink);
+  color:var(--bg);
+  padding:10px 16px;
+  border-radius:12px;
+  font-size:.86rem;
+  font-weight:600;
+  z-index:100;
+  opacity:0;
+  transition:transform .25s,opacity .25s;
+  pointer-events:none;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);
+  max-width:90vw;
+  text-align:center;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 
-            .chip.active {
-                border-color: var(--accent);
-                color: var(--accent);
-                font-weight: 600
-            }
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{
+  outline:3px solid var(--sky);
+  outline-offset:2px;
+}
+.note{font-size:.78rem;color:var(--mute);margin-top:14px;min-height:1.2em;text-align:center}
 
-        /* Ana Sıcaklık */
-        .hero {
-            margin: 20px 0 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between
-        }
+/* Küçük Mobil Ekranlar İçin Ek Düzenleme */
+@media (max-width:400px){
+  main{padding:12px 12px 56px}
+  .tab-btn{font-size:.78rem;padding:9px 4px}
+  .temp{font-size:3.9rem}
+  .hero-icon{font-size:3.1rem}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .pin-grid,.prefs-row,.outfit-pieces{grid-template-columns:1fr}
+}
 
-        .temp {
-            font-size: 5rem;
-            font-weight: 800;
-            line-height: 1;
-            letter-spacing: -.04em
-        }
+/* ===== YENİ: zarif yazı tipi, selamlama, evcil hayvan, kombin çizimi, hastalık radarı ===== */
+:root{--serif:"Playfair Display",Georgia,"Times New Roman",serif}
+h1,h2,h3,.temp,.greet-main{font-family:var(--serif)}
+h1{font-style:italic;font-weight:700}
+.temp{font-weight:500;letter-spacing:-.02em}
+.greet{margin:2px 0 14px}
+.greet-main{font-size:1.75rem;font-style:italic;font-weight:700;line-height:1.2}
+.greet-sub{color:var(--mute);font-size:.92rem;margin-top:4px}
+.pet{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.pet-av{position:relative;flex:0 0 78px;width:78px;height:78px;border:0;background:var(--card-soft);border-radius:50%;font-size:2.6rem;line-height:78px;text-align:center;cursor:pointer;animation:bob 3s ease-in-out infinite}
+.pet-av i{position:absolute;font-style:normal;font-size:1.35rem;line-height:1}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.pet-av{animation:none}}
+.pet-say{flex:1;font-size:.92rem;line-height:1.45;min-width:0}
+.pet-say b{font-family:var(--serif);font-style:italic}
+.pet-set{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pet-set input{width:48%;min-width:110px;padding:6px 10px;font-size:.8rem}
+.fig{display:flex;gap:14px;align-items:center;justify-content:center;margin:12px 0;padding:12px;background:var(--card-soft);border:1px solid var(--line);border-radius:14px}
+.fig svg{width:140px;height:auto;flex:0 0 140px}
+.fig ul{list-style:none;margin:0;padding:0;font-size:.82rem;display:flex;flex-direction:column;gap:8px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--line);margin-right:6px;vertical-align:-1px}
+.slog{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.84rem}
+.slog button{padding:4px 9px;font-size:.78rem}
 
-            .temp small {
-                font-size: 1.8rem;
-                color: var(--accent);
-                font-weight: 600
-            }
-
-        .hero-icon {
-            font-size: 4rem;
-            line-height: 1
-        }
-
-        .feels {
-            font-size: 1.05rem;
-            color: var(--mute);
-            margin-top: 6px
-        }
-
-            .feels b {
-                color: var(--ink)
-            }
-
-        /* Detay Kartları */
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(3,1fr);
-            gap: 10px
-        }
-
-        .m {
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 14px;
-            padding: 12px 10px
-        }
-
-            .m span {
-                display: block;
-                font-size: .76rem;
-                color: var(--mute);
-                margin-bottom: 2px
-            }
-
-            .m b {
-                font-size: 1.25rem;
-                font-weight: 600
-            }
-
-            .m small {
-                display: block;
-                font-size: .72rem;
-                color: var(--mute);
-                margin-top: 2px
-            }
-
-        .bar {
-            height: 6px;
-            border-radius: 3px;
-            background: var(--line);
-            margin-top: 6px;
-            overflow: hidden
-        }
-
-            .bar i {
-                display: block;
-                height: 100%;
-                background: var(--sky);
-                width: 0;
-                transition: width .5s
-            }
-
-        /* Uyarı Şeridi (UV & Hava Kalitesi) */
-        .badge {
-            display: inline-block;
-            padding: 2px 7px;
-            border-radius: 6px;
-            font-size: .7rem;
-            font-weight: 600;
-            color: #fff;
-            margin-top: 4px
-        }
-
-            .badge.good {
-                background: var(--good)
-            }
-
-            .badge.warn {
-                background: var(--warn)
-            }
-
-            .badge.bad {
-                background: var(--bad)
-            }
-
-        /* Saatlik & 5 Günlük */
-        .section-title {
-            font-size: .82rem;
-            color: var(--mute);
-            margin: 20px 0 8px;
-            font-weight: 600
-        }
-
-        .hs {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 6px
-        }
-
-        .h {
-            flex: 0 0 70px;
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            padding: 10px 4px;
-            text-align: center;
-            font-size: .78rem;
-            color: var(--mute)
-        }
-
-            .h .wi {
-                font-size: 1.25rem;
-                margin: 4px 0
-            }
-
-            .h b {
-                display: block;
-                font-size: 1.05rem;
-                color: var(--ink);
-                margin: 2px 0
-            }
-
-            .h i {
-                font-style: normal;
-                color: var(--sky);
-                font-size: .74rem
-            }
-
-        .daily {
-            background: var(--card);
-            border: 1px solid var(--line);
-            border-radius: 14px;
-            padding: 6px 12px
-        }
-
-        .d-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 9px 2px;
-            border-bottom: 1px solid var(--line);
-            font-size: .9rem
-        }
-
-            .d-row:last-child {
-                border-bottom: 0
-            }
-
-        .d-day {
-            width: 85px;
-            font-weight: 600
-        }
-
-        .d-icon {
-            font-size: 1.2rem;
-            width: 30px;
-            text-align: center
-        }
-
-        .d-rain {
-            color: var(--sky);
-            font-size: .8rem;
-            width: 54px
-        }
-
-        .d-temps {
-            text-align: right;
-            font-weight: 600
-        }
-
-            .d-temps span {
-                color: var(--mute);
-                font-weight: 400;
-                margin-right: 6px
-            }
-
-        /* Kıyafet Kartı & Kişiselleştirme */
-        .wear {
-            margin-top: 20px;
-            background: var(--card);
-            border: 2px solid var(--accent);
-            border-radius: 18px;
-            padding: 18px
-        }
-
-            .wear h2 {
-                margin: 0 0 10px;
-                font-size: 1.15rem
-            }
-
-        .prefs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 12px
-        }
-
-            .prefs label {
-                font-size: .74rem;
-                color: var(--mute);
-                display: block;
-                margin-bottom: 4px
-            }
-
-            .prefs select {
-                padding: 8px 10px;
-                font-size: .88rem;
-                border-radius: 10px
-            }
-
-        .wear p {
-            margin: 0 0 14px;
-            line-height: 1.55;
-            min-height: 3em;
-            white-space: pre-wrap;
-            font-size: .96rem
-        }
-
-        .actions {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap
-        }
-
-        button.primary {
-            font: inherit;
-            font-weight: 600;
-            background: var(--accent);
-            color: #1b1208;
-            border: 0;
-            border-radius: 12px;
-            padding: 11px 18px;
-            cursor: pointer
-        }
-
-            button.primary:disabled {
-                opacity: .6
-            }
-
-        button:focus-visible, select:focus-visible, input:focus-visible {
-            outline: 3px solid var(--sky);
-            outline-offset: 2px
-        }
-
-        .note {
-            font-size: .78rem;
-            color: var(--mute);
-            margin-top: 14px;
-            min-height: 1.2em;
-            text-align: center
-        }
-    </style>
+/* ===== YENİ: giydim geçmişi, geri bildirim, takvim ===== */
+.fb-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cal-title{margin:0;font-size:1.2rem;text-transform:capitalize}
+.cal-wd,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-wd span{text-align:center;font-size:.72rem;color:var(--mute);font-weight:700;padding:4px 0}
+.cal-day{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:.86rem;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:0}
+.cal-day i{font-style:normal;font-size:.78rem;line-height:1}
+.cal-day.worn{background:rgba(217,166,58,.3);background:color-mix(in srgb,#d9a63a 30%,transparent)}
+.cal-day.fb-cold{background:rgba(43,143,179,.34);background:color-mix(in srgb,var(--sky) 34%,transparent)}
+.cal-day.fb-ok{background:rgba(45,157,120,.32);background:color-mix(in srgb,var(--good) 32%,transparent)}
+.cal-day.fb-hot{background:rgba(232,116,59,.36);background:color-mix(in srgb,var(--accent) 36%,transparent)}
+.cal-day.today{outline:2px solid var(--ink);outline-offset:-2px}
+.cal-day.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.cal-legend{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0;font-size:.78rem;color:var(--mute)}
+.lg{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.lg-w{background:rgba(217,166,58,.55)}.lg-c{background:rgba(43,143,179,.6)}.lg-o{background:rgba(45,157,120,.6)}.lg-h{background:rgba(232,116,59,.6)}
+.cal-detail p{margin:6px 0;font-size:.9rem;line-height:1.45}
+.nrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-size:.9rem}
+.nrow input[type=time]{width:112px;padding:7px 10px}
+</style>
 </head>
 <body>
-    <main>
-        <header>
-            <h1>Ne giysem?</h1>
-            <button id="themeBtn" class="icon-btn" aria-label="Temayı değiştir">🌓 Tema</button>
-        </header>
+<main>
+  <!-- Üst Başlık ve Tema Düğmesi -->
+  <header>
+    <h1>Ne giysem?</h1>
+    <div class="header-actions">
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Temayı değiştir">🌓 Tema</button>
+    </div>
+  </header>
 
-        <!-- Şehir Arama -->
-        <div class="search-row">
-            <input type="text" id="searchInput" placeholder="Dünyadan herhangi bir şehir ara..." autocomplete="off">
-            <button id="favBtn" class="icon-btn" title="Favorilere ekle/çıkar">☆</button>
-            <div id="searchResults" class="search-results"></div>
+  <!-- Ana Sekmeler -->
+  <nav class="tabs" role="tablist" aria-label="Uygulama bölümleri">
+    <button class="tab-btn active" type="button" data-tab="weather" role="tab" aria-selected="true">🌤️ Hava</button>
+    <button class="tab-btn" type="button" data-tab="wardrobe" role="tab" aria-selected="false">🧥 Gardırop (<span id="wCount">0</span>)</button>
+    <button class="tab-btn" type="button" data-tab="pinterest" role="tab" aria-selected="false">📌 Pinterest</button>
+    <button class="tab-btn" type="button" data-tab="calendar" role="tab" aria-selected="false">📅 Takvim</button>
+  </nav>
+
+  <!-- ======================================================================
+       SEKME 1: HAVA DURUMU & KİŞİSEL KOMBİN OLUŞTURUCU
+       ====================================================================== -->
+  <section id="tab-weather" class="tab-panel active" role="tabpanel">
+    <div class="greet"><div class="greet-main" id="greetMain"></div><div class="greet-sub" id="greetSub"></div></div>
+    <section class="pet" aria-live="polite">
+      <button id="petAv" class="pet-av" type="button" aria-label="Hayvanını değiştirmek için dokun"></button>
+      <div class="pet-say"><div id="petSay"></div>
+        <div class="pet-set"><input id="petName" class="form-input" maxlength="16" placeholder="Hayvanının adı" aria-label="Hayvanının adı"><input id="userName" class="form-input" maxlength="16" placeholder="Senin adın" aria-label="Senin adın"></div>
+      </div>
+    </section>
+    <!-- Şehir Arama -->
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="Dünyadan herhangi bir şehir ara..." autocomplete="off" aria-label="Şehir ara">
+      <button id="favBtn" class="icon-btn" type="button" title="Favorilere ekle/çıkar" aria-label="Favorilere ekle">☆</button>
+      <div id="searchResults" class="search-results"></div>
+    </div>
+
+    <!-- Şehir Seçici ve Favori Çipleri -->
+    <div class="city-row">
+      <select id="city" aria-label="Şehir seç"></select>
+    </div>
+    <div id="favs" class="favs"></div>
+
+    <!-- Ana Sıcaklık Göstergesi -->
+    <section class="hero">
+      <div>
+        <div class="temp"><span id="t">--</span><small>°C</small></div>
+        <div class="feels">Hissedilen <b id="f">--°C</b> · <span id="d">--</span></div>
+      </div>
+      <div id="wIcon" class="hero-icon" aria-hidden="true">⛅</div>
+    </section>
+
+    <!-- 6'lı Hava Detay Kartları -->
+    <section class="grid">
+      <div class="m"><span>Rüzgar</span><b id="w">--</b> km/s<small id="wDir">Yön: --</small></div>
+      <div class="m"><span>Yağmur</span><b id="r">--</b>%<div class="bar"><i id="rb"></i></div></div>
+      <div class="m"><span>Nem</span><b id="h">--</b>%</div>
+      <div class="m"><span>UV İndeksi</span><b id="uv">--</b><div id="uvBadge" class="badge good">--</div></div>
+      <div class="m"><span>Hava Kalitesi</span><b id="aqi">--</b><div id="aqiBadge" class="badge good">--</div></div>
+      <div class="m"><span>Gün Aralığı</span><b id="range">--</b><small>En düşük / yüksek</small></div>
+    </section>
+
+    <!-- 12 Saatlik Tahmin Şeridi -->
+    <div class="section-title"><span>Önümüzdeki 12 saat: hissedilen ve yağmur</span></div>
+    <div class="hs" id="hs"></div>
+
+    <!-- 5 Günlük Tahmin Listesi -->
+    <div class="section-title"><span>5 günlük tahmin</span></div>
+    <div class="daily" id="daily"></div>
+
+    <!-- Kişiselleştirilmiş Kombin & Gardırop Öneri Kartı -->
+    <section class="wear">
+      <div class="wear-head">
+        <h2>Dışarı çıkarken kombinin</h2>
+        <span class="pill-tag" id="personalTempTag">Senin algın: --°C</span>
+      </div>
+
+      <!-- Hassas 5 Kademeli Üşüme Sürgüsü -->
+      <div class="sensitivity-box">
+        <div class="sens-top">
+          <span class="sens-label" id="sensLabel">😌 Dengeli / Normal</span>
+          <span class="sens-offset" id="sensOffset">0°C etki</span>
         </div>
-
-        <!-- Şehir Seçici -->
-        <div class="city-row">
-            <select id="city" aria-label="Şehir seç"></select>
+        <input type="range" id="coldSlider" min="1" max="5" step="1" value="3" aria-label="Üşüme derecesi">
+        <div class="sens-ticks">
+          <span>🥶 Çok üşürüm</span>
+          <span>🧥 Biraz</span>
+          <span>😌 Normal</span>
+          <span>🌤️ Az</span>
+          <span>🔥 Sıcakkanlı</span>
         </div>
-        <div id="favs" class="favs"></div>
+        <div class="sens-desc" id="sensDesc">Standart hissedilen sıcaklığa göre dengeli kombinler önerilir.</div>
+      </div>
 
-        <!-- Ana Sıcaklık -->
-        <section class="hero">
-            <div>
-                <div class="temp"><span id="t">--</span><small>°C</small></div>
-                <div class="feels">Hissedilen <b id="f">--°C</b> · <span id="d">--</span></div>
-            </div>
-            <div id="wIcon" class="hero-icon">⛅</div>
-        </section>
+      <!-- Etkinlik ve Stil Tercihi -->
+      <div class="prefs-row">
+        <div>
+          <label for="activity">Ne yapacaksın?</label>
+          <select id="activity">
+            <option value="daily" selected>Günlük / Okul / İş</option>
+            <option value="sport">Spor / Yürüyüş</option>
+            <option value="allday">Akşama kadar dışarıda</option>
+            <option value="formal">Şık / Özel davet</option>
+          </select>
+        </div>
+        <div>
+          <label for="stylePref">Kombin tarzın</label>
+          <select id="stylePref">
+            <option value="casual" selected>Rahat &amp; Minimal</option>
+            <option value="street">Streetwear / Oversize</option>
+            <option value="chic">Old Money / Klasik Şık</option>
+            <option value="cozy">Yumuşak &amp; Katmanlı</option>
+          </select>
+        </div>
+      </div>
 
-        <!-- Detay Kartları (6'lı: Rüzgar+Yön, Yağmur, Nem, UV, Hava Kalitesi, Hissedilen Fark) -->
-        <section class="grid">
-            <div class="m"><span>Rüzgar</span><b id="w">--</b> km/s<small id="wDir">Yön: --</small></div>
-            <div class="m"><span>Yağmur</span><b id="r">--</b>%<div class="bar"><i id="rb"></i></div></div>
-            <div class="m"><span>Nem</span><b id="h">--</b>%</div>
-            <div class="m"><span>UV İndeksi</span><b id="uv">--</b><div id="uvBadge" class="badge good">--</div></div>
-            <div class="m"><span>Hava Kalitesi</span><b id="aqi">--</b><div id="aqiBadge" class="badge good">--</div></div>
-            <div class="m"><span>Gün Aralığı</span><b id="range">--</b><small>En düşük / yüksek</small></div>
-        </section>
+      <!-- Detaylı Kombin Çıktısı -->
+      <div id="out" class="outfit-output is-plain">Gardırobundaki parçalara, hassas üşüme derecene ve Pinterest stiline göre detaylı kombin önerisi almak için düğmeye bas.</div>
 
-        <!-- 12 Saatlik Tahmin -->
-        <div class="section-title">Önümüzdeki 12 saat: hissedilen ve yağmur ihtimali</div>
-        <div class="hs" id="hs"></div>
+      <div id="outfitFig" class="fig"></div>
+      <!-- Eylem Düğmeleri -->
+      <div class="actions">
+        <button id="ask" class="primary" type="button">✨ Gardırobumdan Kombin Yap</button>
+        <button id="copyBtn" class="icon-btn" type="button">📋 Kopyala</button>
+        <button id="shareBtn" class="icon-btn" type="button">📤 Paylaş</button>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <a id="quickPinLink" class="pin-btn" href="https://www.pinterest.com/search/pins/?q=gunluk+kombin" target="_blank" rel="noopener noreferrer">📌 Bu Kombin İçin Pinterest'e Bak ↗</a>
+      </div>
+    </section>
 
-        <!-- 5 Günlük Tahmin -->
-        <div class="section-title">5 günlük tahmin</div>
-        <div class="daily" id="daily"></div>
+    <section class="wear" id="logCard" style="margin-top:14px">
+      <div class="wear-head"><h2>Bugünün kaydı</h2><span class="pill-tag" id="logTag">Kayıt yok</span></div>
+      <div class="prefs-row" id="wornSel"></div>
+      <div class="actions" style="margin-top:10px"><button id="wearBtn" class="primary" type="button">👗 Bunu giydim</button></div>
+      <div style="margin-top:16px;font-weight:700">Gün nasıldı?</div>
+      <div class="fb-chips" id="fbChips"></div>
+      <input id="fbNote" class="form-input" maxlength="140" placeholder="Kısaca anlat (isteğe bağlı): örn. akşam rüzgar serindi" aria-label="Kısa açıklama">
+      <div class="actions" style="margin-top:10px"><button id="fbBtn" class="primary" type="button">💬 Geri bildirimi kaydet</button></div>
+      <div class="note" id="calibNote"></div>
+    </section>
+    <section class="wear" style="margin-top:14px">
+      <div class="wear-head"><h2>Hastalık radarı</h2><span class="pill-tag" id="riskTag">Risk: --</span></div>
+      <div id="riskWhy" class="outfit-output is-plain"></div>
+      <div class="prefs-row">
+        <div><label for="symptom">Belirti</label><select id="symptom"><option>Grip / nezle</option><option>Boğaz ağrısı</option><option>Burun tıkanıklığı</option><option>Baş ağrısı</option><option>Diğer</option></select></div>
+        <div style="align-self:end"><button id="sickBtn" class="primary" type="button">🤒 Bugün hastayım</button></div>
+      </div>
+      <div id="sickLog"></div>
+      <div class="note">Kayıtlar yalnızca bu cihazda tutulur. Bu bölüm tıbbi tavsiye değildir; belirtilerin sürerse doktora başvur.</div>
+    </section>
+    <div class="note" id="note"></div>
+  </section>
 
-        <!-- Kıyafet Önerisi -->
-        <section class="wear">
-            <h2>Dışarı çıkarken</h2>
-            <div class="prefs">
-                <div>
-                    <label for="coldLevel">Üşüme düzeyin</label>
-                    <select id="coldLevel">
-                        <option value="cold">Çabuk üşürüm</option>
-                        <option value="normal" selected>Normal</option>
-                        <option value="warm">Sıcakkanlıyım</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="activity">Ne yapacaksın?</label>
-                    <select id="activity">
-                        <option value="daily" selected>Günlük / Okul / İş</option>
-                        <option value="sport">Spor / Yürüyüş</option>
-                        <option value="allday">Akşama kadar dışarıda</option>
-                        <option value="formal">Şık / Özel davet</option>
-                    </select>
-                </div>
-            </div>
-            <p id="out">Önerini almak için düğmeye bas.</p>
-            <div class="actions">
-                <button id="ask" class="primary">Ne giyeyim?</button>
-                <button id="copyBtn" class="icon-btn">📋 Kopyala</button>
-                <button id="shareBtn" class="icon-btn">📤 Paylaş</button>
-            </div>
-        </section>
+  <!-- ======================================================================
+       SEKME 2: DİJİTAL GARDIROP YÖNETİMİ
+       ====================================================================== -->
+  <section id="tab-wardrobe" class="tab-panel" role="tabpanel">
+    <div class="card-box">
+      <h2>🧥 Gardırobuna Yeni Parça Ekle</h2>
+      <div class="form-grid">
+        <input id="itemName" class="form-input full" type="text" maxlength="60" placeholder="Örn: Bej Trençkot, Siyah Boğazlı Kazak, Beyaz Sneaker...">
+        <select id="itemCat" aria-label="Kategori">
+          <option value="ust">Üst Giyim</option>
+          <option value="alt">Alt Giyim</option>
+          <option value="dis">Dış Giyim</option>
+          <option value="ayakkabi">Ayakkabı</option>
+          <option value="aksesuar">Aksesuar</option>
+        </select>
+        <select id="itemWarmth" aria-label="Kalınlık">
+          <option value="1">İnce / Yazlık</option>
+          <option value="2" selected>Orta / Mevsimlik</option>
+          <option value="3">Kalın / Kışlık</option>
+        </select>
+        <select id="itemColor" aria-label="Renk">
+          <option value="#1e293b|Siyah">Siyah</option>
+          <option value="#f8fafc|Beyaz">Beyaz</option>
+          <option value="#d6c5b3|Bej / Krem">Bej / Krem</option>
+          <option value="#3b82f6|Mavi / Jean">Mavi / Jean</option>
+          <option value="#64748b|Gri">Gri</option>
+          <option value="#7c2d12|Kahverengi">Kahverengi</option>
+          <option value="#15803d|Haki / Yeşil">Haki / Yeşil</option>
+          <option value="#b91c1c|Bordo / Kırmızı">Bordo / Kırmızı</option>
+        </select>
+        <select id="itemRain" aria-label="Yağmur uyumu">
+          <option value="0">Standart Kumaş</option>
+          <option value="1">Su / Rüzgar Korumalı</option>
+        </select>
+      </div>
+      <button id="addItemBtn" class="primary" type="button" style="width:100%">+ Gardıroba Ekle</button>
+    </div>
 
-        <div class="note" id="note"></div>
-    </main>
+    <div class="card-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <h2 style="margin:0">Dolabındaki Parçalar</h2>
+        <button id="resetWardrobeBtn" class="icon-btn" type="button" style="padding:6px 10px;font-size:.75rem">↺ Varsayılanları Yükle</button>
+      </div>
+      <div class="filter-chips" id="catFilters">
+        <button class="chip active" type="button" data-cat="all">Tümü</button>
+        <button class="chip" type="button" data-cat="ust">Üst</button>
+        <button class="chip" type="button" data-cat="alt">Alt</button>
+        <button class="chip" type="button" data-cat="dis">Dış Giyim</option>
+        <button class="chip" type="button" data-cat="ayakkabi">Ayakkabı</button>
+        <button class="chip" type="button" data-cat="aksesuar">Aksesuar</button>
+      </div>
+      <div id="wardrobeList" class="wardrobe-list"></div>
+    </div>
+  </section>
 
-    <script>
-const CITIES={
-  "Bandırma":{lat:40.35,lon:27.97,demo:{t:14,f:11,w:22,wd:320,r:55,h:78,code:61,uv:2.4,aqi:34}},
-  "İstanbul":{lat:41.01,lon:28.98,demo:{t:12,f:8,w:28,wd:45,r:70,h:82,code:63,uv:1.8,aqi:58}},
-  "Ankara":{lat:39.93,lon:32.86,demo:{t:5,f:1,w:15,wd:270,r:20,h:60,code:3,uv:3.1,aqi:45}},
-  "İzmir":{lat:38.42,lon:27.14,demo:{t:19,f:18,w:12,wd:180,r:10,h:55,code:1,uv:5.5,aqi:40}},
-  "Antalya":{lat:36.90,lon:30.69,demo:{t:24,f:25,w:9,wd:150,r:5,h:50,code:0,uv:7.2,aqi:29}},
-  "Erzurum":{lat:39.90,lon:41.27,demo:{t:-7,f:-14,w:20,wd:350,r:35,h:70,code:71,uv:2.0,aqi:62}}
+  <!-- ======================================================================
+       SEKME 3: PINTEREST KOMBİN İLHAMI VE KİŞİSEL PİN PANOSU
+       ====================================================================== -->
+  <section id="tab-pinterest" class="tab-panel" role="tabpanel">
+    <div class="card-box">
+      <h2>📌 Bugünün Havasına Göre Pinterest İlhamları</h2>
+      <p style="margin:0 0 10px;font-size:.84rem;color:var(--mute);line-height:1.45" id="pinContextText">
+        Güncel sıcaklık, hassas üşüme derecen ve tarzına göre filtrelenmiş Pinterest kombin aramaları aşağıdadır. Kartlara dokunarak canlı Pinterest sonuçlarını açabilirsin.
+      </p>
+      <div id="pinGrid" class="pin-grid"></div>
+    </div>
+
+    <div class="card-box">
+      <h2>🔖 Kendi Pinterest Kombinini Kaydet</h2>
+      <p style="margin:0 0 10px;font-size:.8rem;color:var(--mute)">Beğendiğin Pinterest pin veya pano bağlantısını buraya ekleyerek saklayabilirsin.</p>
+      <div class="form-grid">
+        <input id="pinTitle" class="form-input full" type="text" maxlength="80" placeholder="Kombin adı (Örn: Yağmurlu gün trençkot kombini)">
+        <input id="pinUrl" class="form-input full" type="url" placeholder="https://tr.pinterest.com/pin/...">
+      </div>
+      <button id="savePinBtn" class="pin-btn" type="button" style="width:100%;justify-content:center;padding:11px">📌 Panoma Kaydet</button>
+      <div id="savedPinsList" class="saved-pins"></div>
+    </div>
+  </section>
+  <section id="tab-calendar" class="tab-panel" role="tabpanel">
+    <div class="cal-head"><button id="calPrev" class="icon-btn" type="button" aria-label="Önceki ay">‹</button><h2 id="calTitle" class="cal-title"></h2><button id="calNext" class="icon-btn" type="button" aria-label="Sonraki ay">›</button></div>
+    <div class="cal-wd"><span>Pt</span><span>Sa</span><span>Ça</span><span>Pe</span><span>Cu</span><span>Ct</span><span>Pz</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend"><span><i class="lg lg-c"></i>🥶 Üşüdüm</span><span><i class="lg lg-o"></i>👌 Yeterli</span><span><i class="lg lg-h"></i>😅 Terledim</span><span><i class="lg lg-w"></i>👗 Sadece giyildi</span></div>
+    <section class="wear cal-detail" id="calDetail" style="margin-top:6px"></section>
+    <section class="wear" style="margin-top:14px">
+      <div class="wear-head"><h2>Hatırlatıcılar</h2></div>
+      <div class="note" id="notifState"></div>
+      <div class="nrow"><label><input type="checkbox" id="nTomorrow"> Yarının havasına göre bildirim</label><input type="time" id="nTTime" class="form-input" aria-label="Yarın bildirimi saati"></div>
+      <div class="nrow"><label><input type="checkbox" id="nFb"> Gün sonu geri bildirim bildirimi</label><input type="time" id="nFTime" class="form-input" aria-label="Geri bildirim saati"></div>
+      <div class="actions"><button id="notifBtn" class="primary" type="button">🔔 Bildirimleri aç</button><button id="notifTest" class="icon-btn" type="button">Dene</button><button id="icsBtn" class="icon-btn" type="button">📅 Takvime ekle</button></div>
+      <div class="note">Bildirimler uygulama açıkken veya ana ekrana eklenmişken çalışır; kapalıyken kaçırdıkların uygulamayı açınca gösterilir. Telefon kapalı uygulamada da hatırlatsın istersen "Takvime ekle" ile günlük hatırlatıcıyı telefonuna ekle (sabit metinli olur).</div>
+    </section>
+  </section>
+</main>
+
+<!-- Bildirim Çubuğu (alert() yerine özel toast) -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ==========================================================================
+   1. SABİT VERİLER: ŞEHİRLER, HASSAS ÜŞÜME PROFİLLERİ VE VARSAYILAN GARDIROP
+   ========================================================================== */
+const CITIES = {
+  "Bandırma": {lat:40.35, lon:27.97, demo:{t:14, f:11, w:22, wd:320, r:55, h:78, code:61, uv:2.4, aqi:34}},
+  "İstanbul": {lat:41.01, lon:28.98, demo:{t:12, f:8,  w:28, wd:45,  r:70, h:82, code:63, uv:1.8, aqi:58}},
+  "Ankara":   {lat:39.93, lon:32.86, demo:{t:5,  f:1,  w:15, wd:270, r:20, h:60, code:3,  uv:3.1, aqi:45}},
+  "İzmir":    {lat:38.42, lon:27.14, demo:{t:19, f:18, w:12, wd:180, r:10, h:55, code:1,  uv:5.5, aqi:40}},
+  "Antalya":  {lat:36.90, lon:30.69, demo:{t:24, f:25, w:9,  wd:150, r:5,  h:50, code:0,  uv:7.2, aqi:29}},
+  "Erzurum":  {lat:39.90, lon:41.27, demo:{t:-7, f:-14,w:20, wd:350, r:35, h:70, code:71, uv:2.0, aqi:62}}
 };
 
-const $=id=>document.getElementById(id);
-let cur=null;
-let activeCity={name:"Bandırma",lat:40.35,lon:27.97};
-let favs=JSON.parse(localStorage.getItem("ng_favs")||'["Bandırma","İstanbul"]');
-
-// Tema Yönetimi
-const savedTheme=localStorage.getItem("ng_theme");
-if(savedTheme)document.documentElement.setAttribute("data-theme",savedTheme);
-$("themeBtn").onclick=()=>{
-  const curTheme=document.documentElement.getAttribute("data-theme");
-  const isDark=curTheme==="dark"||(!curTheme&&window.matchMedia("(prefers-color-scheme:dark)").matches);
-  const next=isDark?"light":"dark";
-  document.documentElement.setAttribute("data-theme",next);
-  localStorage.setItem("ng_theme",next);
+/* 5 Kademeli Hassas Üşüme Derecesi Profilleri */
+const SENSITIVITY_PROFILES = {
+  1: {
+    label: "🥶 Çok Çabuk Üşürüm",
+    offset: -5,
+    short: "çok çabuk üşüyen, ekstra sıcak katman ve termal seven biri",
+    desc: "Hava sıcaklığını 5°C daha soğuk algılarsın. Yün, polar, termal içlik ve boyun koruyucu katmanlar önceliklendirilir.",
+    fabricTip: "Yün, kaşmir, polar veya termal içlik gibi ısıyı hapseden dokular seç; rüzgarı kesen yüksek yakalı parçalarla boynunu koru."
+  },
+  2: {
+    label: "🧥 Biraz Çabuk Üşürüm",
+    offset: -2.5,
+    short: "serin havalarda kolay üşüyen, ekstra hırka veya şal arayan biri",
+    desc: "Hava sıcaklığını 2.5°C daha serin algılarsın. İnce bir ekstra katman veya hafif atkı/hırka önerilere eklenir.",
+    fabricTip: "Pamuklu temel katmanın üzerine kolayca giyip çıkarabileceğin triko bir hırka veya ince bir şal alarak ani serinlemelere karşı önlem al."
+  },
+  3: {
+    label: "😌 Dengeli / Normal",
+    offset: 0,
+    short: "standart hissedilen sıcaklığa göre dengeli giyinen biri",
+    desc: "Standart hissedilen sıcaklığa göre dengeli ve konforlu kombinler önerilir.",
+    fabricTip: "Hava koşullarıyla uyumlu, ne çok terleten ne de üşüten dengeli ve nefes alan katmanlar kullan."
+  },
+  4: {
+    label: "🌤️ Kolay Üşümem",
+    offset: 2.5,
+    short: "kolay üşümeyen, kalın kıyafetlerde çabuk bunalan biri",
+    desc: "Hava sıcaklığını 2.5°C daha ılık algılarsın. Daha hafif, ferah ve nefes alan parçalar öne çıkarılır.",
+    fabricTip: "Kalın kazaklar yerine pamuklu veya ince dokulu katmanları tercih et; kapalı mekanlara girince bunalmamak için önü açılabilen dış giyim seç."
+  },
+  5: {
+    label: "🔥 Çok Sıcakkanlıyım",
+    offset: 5,
+    short: "çok sıcakkanlı, terlemekten hoşlanmayan ve en hafif katmanları seven biri",
+    desc: "Hava sıcaklığını 5°C daha sıcak algılarsın. Aşırı kalın dış giyim yerine hafif, terletmeyen ve ince kombinler önerilir.",
+    fabricTip: "Keten, ince pamuk veya teknik nefes alan kumaşlara yönel; kalın astarlı montlar yerine hafif rüzgarlık veya ince ceketle ferah kal."
+  }
 };
 
-// Yardımcılar
+/* Başlangıç Dijital Gardırobu (Kullanıcı ekleyip silebilir) */
+const DEFAULT_WARDROBE = [
+  {id:1,  name:"Beyaz Basic Tişört",       cat:"ust",      warmth:1, color:"#f8fafc", colorName:"Beyaz",      rain:0},
+  {id:2,  name:"Mavi Oxford Gömlek",       cat:"ust",      warmth:2, color:"#3b82f6", colorName:"Mavi",       rain:0},
+  {id:3,  name:"Gri Oversize Sweatshirt",  cat:"ust",      warmth:2, color:"#64748b", colorName:"Gri",        rain:0},
+  {id:4,  name:"Siyah Boğazlı Yün Kazak",  cat:"ust",      warmth:3, color:"#1e293b", colorName:"Siyah",      rain:0},
+  {id:5,  name:"Bej Keten Pantolon",       cat:"alt",      warmth:1, color:"#d6c5b3", colorName:"Bej",        rain:0},
+  {id:6,  name:"Mavi Düz Kesim Jean",      cat:"alt",      warmth:2, color:"#3b82f6", colorName:"Mavi",       rain:0},
+  {id:7,  name:"Siyah Kumaş Pantolon",     cat:"alt",      warmth:2, color:"#1e293b", colorName:"Siyah",      rain:0},
+  {id:8,  name:"Antrasit Yünlü Pantolon",  cat:"alt",      warmth:3, color:"#64748b", colorName:"Gri",        rain:0},
+  {id:9,  name:"Bej Trençkot",             cat:"dis",      warmth:2, color:"#d6c5b3", colorName:"Bej",        rain:1},
+  {id:10, name:"Siyah Deri Ceket",         cat:"dis",      warmth:2, color:"#1e293b", colorName:"Siyah",      rain:1},
+  {id:11, name:"Haki Şişme Mont",          cat:"dis",      warmth:3, color:"#15803d", colorName:"Haki",       rain:1},
+  {id:12, name:"Krem Triko Hırka",         cat:"dis",      warmth:1, color:"#d6c5b3", colorName:"Krem",       rain:0},
+  {id:13, name:"Beyaz Deri Sneaker",       cat:"ayakkabi", warmth:2, color:"#f8fafc", colorName:"Beyaz",      rain:0},
+  {id:14, name:"Siyah Su Geçirmez Bot",    cat:"ayakkabi", warmth:3, color:"#1e293b", colorName:"Siyah",      rain:1},
+  {id:15, name:"Kahverengi Loafer",        cat:"ayakkabi", warmth:1, color:"#7c2d12", colorName:"Kahverengi", rain:0},
+  {id:16, name:"Kompakt Siyah Şemsiye",    cat:"aksesuar", warmth:2, color:"#1e293b", colorName:"Siyah",      rain:1},
+  {id:17, name:"Ekose Yün Atkı & Bere",    cat:"aksesuar", warmth:3, color:"#b91c1c", colorName:"Bordo",      rain:0},
+  {id:18, name:"Klasik Güneş Gözlüğü",     cat:"aksesuar", warmth:1, color:"#1e293b", colorName:"Siyah",      rain:0}
+];
+
+const CAT_NAMES = {
+  ust: "Üst Giyim",
+  alt: "Alt Giyim",
+  dis: "Dış Giyim",
+  ayakkabi: "Ayakkabı",
+  aksesuar: "Aksesuar"
+};
+const WARMTH_NAMES = {1:"İnce / Yazlık", 2:"Mevsimlik", 3:"Kalın / Kışlık"};
+
+/* ==========================================================================
+   2. YARDIMCI FONKSİYONLAR, DURUM (STATE) VE KALICILIK (localStorage)
+   ========================================================================== */
+const $ = id => document.getElementById(id);
+
+/* XSS koruması için güvenli HTML kaçışı */
+function escapeHtml(str){
+  return String(str ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[ch]));
+}
+
+/* Yalnızca http / https bağlantılarını kabul et */
+function isValidHttpUrl(raw){
+  try{
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  }catch(e){
+    return false;
+  }
+}
+
+/* Güvenli localStorage okuma ve yazma yardımcıları */
+function safeGet(key){
+  try{ return localStorage.getItem(key); }catch(e){ return null; }
+}
+function safeSet(key, val){
+  try{ localStorage.setItem(key, val); }catch(e){}
+}
+function loadJSON(key, fallback){
+  try{
+    const raw = safeGet(key);
+    return raw ? JSON.parse(raw) : fallback;
+  }catch(e){ return fallback; }
+}
+function saveJSON(key, val){
+  try{ safeSet(key, JSON.stringify(val)); }catch(e){}
+}
+
+/* Uygulama durum değişkenleri */
+let cur = null;
+let activeCity = {name:"Bandırma", lat:40.35, lon:27.97};
+let lastCityName = activeCity.name;
+let activeCatFilter = "all";
+let lastPlainRecommendation = "";
+
+let favs = loadJSON("ng_favs", ["Bandırma", "İstanbul"]);
+let customCities = loadJSON("ng_custom_cities", {});
+let wardrobe = loadJSON("ng_wardrobe_v2", DEFAULT_WARDROBE.map(item => ({...item})));
+let savedPins = loadJSON("ng_saved_pins", []);
+
+/* Toast Bildirim Yardımcısı */
+let toastTimer = null;
+function showToast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+/* Panoya Kopyalama Yardımcısı (HTTPS + iFrame uyumlu fallback) */
+async function copyTextSafe(txt){
+  if(navigator.clipboard && window.isSecureContext){
+    try{
+      await navigator.clipboard.writeText(txt);
+      return true;
+    }catch(e){ /* Fallback yöntemine geç */ }
+  }
+  try{
+    const ta = document.createElement("textarea");
+    ta.value = txt;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  }catch(e){
+    return false;
+  }
+}
+
+/* ==========================================================================
+   3. TEMA VE SEKME YÖNETİMİ
+   ========================================================================== */
+const savedTheme = safeGet("ng_theme");
+if(savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+
+$("themeBtn").onclick = () => {
+  const curTheme = document.documentElement.getAttribute("data-theme");
+  const isDark = curTheme === "dark" || (!curTheme && window.matchMedia("(prefers-color-scheme:dark)").matches);
+  const next = isDark ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  safeSet("ng_theme", next);
+};
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    const target = btn.dataset.tab;
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      const isActive = b === btn;
+      b.classList.toggle("active", isActive);
+      b.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+    document.querySelectorAll(".tab-panel").forEach(p => {
+      p.classList.toggle("active", p.id === "tab-" + target);
+    });
+    if(target === "pinterest") renderPinterestBoard();
+    if(target === "calendar") renderCalendar();
+  };
+});
+
+/* ==========================================================================
+   4. HAVA DURUMU DÖNÜŞTÜRÜCÜLERİ & ŞEHİR YÖNETİMİ
+   ========================================================================== */
 function wmoIcon(c){
-  if(c===0)return "☀️";
-  if(c<=2)return "⛅";
-  if(c===3)return "☁️";
-  if(c>=45&&c<=48)return "🌫️";
-  if(c>=51&&c<=67)return "🌧️";
-  if(c>=71&&c<=77)return "❄️";
-  if(c>=80&&c<=82)return "🌦️";
-  if(c>=95)return "⛈️";
+  if(c === 0) return "☀️";
+  if(c <= 2) return "⛅";
+  if(c === 3) return "☁️";
+  if(c >= 45 && c <= 48) return "🌫️";
+  if(c >= 51 && c <= 67) return "🌧️";
+  if(c >= 71 && c <= 77) return "❄️";
+  if(c >= 80 && c <= 82) return "🌦️";
+  if(c >= 95) return "⛈️";
   return "⛅";
 }
 function windDirText(deg){
-  const dirs=["K","KD","D","GD","G","GB","B","KB"];
-  return dirs[Math.round(((deg||0)%360)/45)%8];
+  const dirs = ["K","KD","D","GD","G","GB","B","KB"];
+  return dirs[Math.round(((deg || 0) % 360) / 45) % 8];
 }
 function uvInfo(u){
-  if(u>=8)return{t:"Çok Yüksek",c:"bad"};
-  if(u>=6)return{t:"Yüksek",c:"warn"};
-  if(u>=3)return{t:"Orta",c:"warn"};
-  return{t:"Düşük",c:"good"};
+  if(u >= 8) return {t:"Çok Yüksek", c:"bad"};
+  if(u >= 6) return {t:"Yüksek", c:"warn"};
+  if(u >= 3) return {t:"Orta", c:"warn"};
+  return {t:"Düşük", c:"good"};
 }
 function aqiInfo(a){
-  if(a>100)return{t:"Kötü",c:"bad"};
-  if(a>50)return{t:"Orta",c:"warn"};
-  return{t:"İyi",c:"good"};
+  if(a > 100) return {t:"Kötü", c:"bad"};
+  if(a > 50) return {t:"Orta", c:"warn"};
+  return {t:"İyi", c:"good"};
 }
 function describe(d){
-  if(d.r>=60)return "yağışlı";
-  if(d.w>=30)return "rüzgarlı";
-  if(d.f<=5)return "soğuk";
-  if(d.f>=26)return "sıcak";
+  if(d.r >= 60) return "yağışlı";
+  if(d.w >= 30) return "rüzgarlı";
+  if(d.f <= 5) return "soğuk";
+  if(d.f >= 26) return "sıcak";
   return "ılıman";
 }
 
-// Favoriler
-function renderFavs(){
-  const box=$("favs");box.innerHTML="";
-  favs.forEach(name=>{
-    const b=document.createElement("button");
-    b.className="chip"+(activeCity.name===name?" active":"");
-    b.textContent="★ "+name;
-    b.onclick=()=>{
-      if(CITIES[name])selectCity(name,CITIES[name].lat,CITIES[name].lon);
-      else{
-        const saved=JSON.parse(localStorage.getItem("ng_custom_cities")||"{}");
-        if(saved[name])selectCity(name,saved[name].lat,saved[name].lon);
-      }
-    };
-    box.appendChild(b);
-  });
-  const isFav=favs.includes(activeCity.name);
-  $("favBtn").textContent=isFav?"★":"☆";
-  $("favBtn").style.color=isFav?"var(--accent)":"var(--ink)";
-}
-$("favBtn").onclick=()=>{
-  const name=activeCity.name;
-  if(!name||name==="Konumum")return;
-  if(favs.includes(name))favs=favs.filter(x=>x!==name);
-  else favs.push(name);
-  localStorage.setItem("ng_favs",JSON.stringify(favs));
-  renderFavs();
-};
+const sel = $("city");
 
-// Şehir Seçici
-const sel=$("city");
+/* Şehir açılır listesini (sabit + özel eklenen şehirler) senkronize et */
+function ensureCityOption(name){
+  if([...sel.options].some(o => o.value === name)) return;
+  const o = document.createElement("option");
+  o.value = name;
+  o.textContent = name;
+  sel.appendChild(o);
+}
+
 function initSelect(){
-  sel.innerHTML="";
-  const lo=document.createElement("option");lo.value="__loc";lo.textContent="📍 Konumum";sel.appendChild(lo);
-  Object.keys(CITIES).forEach(n=>{
-    const o=document.createElement("option");o.value=o.textContent=n;sel.appendChild(o);
-  });
-  sel.value="Bandırma";
+  sel.innerHTML = "";
+  const lo = document.createElement("option");
+  lo.value = "__loc";
+  lo.textContent = "📍 Konumum";
+  sel.appendChild(lo);
+
+  Object.keys(CITIES).forEach(n => ensureCityOption(n));
+  Object.keys(customCities).forEach(n => ensureCityOption(n));
+  sel.value = "Bandırma";
 }
 initSelect();
 
-function selectCity(name,lat,lon){
-  activeCity={name,lat,lon};
-  if([...sel.options].some(o=>o.value===name))sel.value=name;
+function renderFavs(){
+  const box = $("favs");
+  box.innerHTML = "";
+  favs.forEach(name => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (activeCity.name === name ? " active" : "");
+    b.textContent = "★ " + name;
+    b.onclick = () => {
+      if(CITIES[name]) selectCity(name, CITIES[name].lat, CITIES[name].lon);
+      else if(customCities[name]) selectCity(name, customCities[name].lat, customCities[name].lon);
+      else showToast(name + " için koordinat bulunamadı, tekrar arayabilirsin.");
+    };
+    box.appendChild(b);
+  });
+  const isFav = favs.includes(activeCity.name);
+  $("favBtn").textContent = isFav ? "★" : "☆";
+  $("favBtn").style.color = isFav ? "var(--accent)" : "var(--ink)";
+}
+
+$("favBtn").onclick = () => {
+  const name = activeCity.name;
+  if(!name || name === "Konumum"){
+    showToast("Anlık konum yerine arama yapıp bir şehir ekleyebilirsin.");
+    return;
+  }
+  if(favs.includes(name)){
+    favs = favs.filter(x => x !== name);
+    showToast(name + " favorilerden çıkarıldı.");
+  } else {
+    favs.push(name);
+    if(!CITIES[name]){
+      customCities[name] = {lat:activeCity.lat, lon:activeCity.lon};
+      saveJSON("ng_custom_cities", customCities);
+      ensureCityOption(name);
+    }
+    showToast(name + " favorilere eklendi.");
+  }
+  saveJSON("ng_favs", favs);
+  renderFavs();
+};
+
+function selectCity(name, lat, lon){
+  activeCity = {name, lat, lon};
+  ensureCityOption(name);
+  sel.value = name;
   renderFavs();
   load(activeCity);
 }
 
-// Şehir Arama (Open-Meteo Geocoding API)
-let searchTimer=null;
-$("searchInput").addEventListener("input",e=>{
+/* Şehir Arama (350ms Debounce + Open-Meteo Geocoding API) */
+let searchTimer = null;
+$("searchInput").addEventListener("input", e => {
   clearTimeout(searchTimer);
-  const q=e.target.value.trim();
-  const resBox=$("searchResults");
-  if(q.length<2){resBox.style.display="none";return;}
-  searchTimer=setTimeout(async()=>{
+  const q = e.target.value.trim();
+  const resBox = $("searchResults");
+  if(q.length < 2){ resBox.style.display = "none"; return; }
+  searchTimer = setTimeout(async () => {
     try{
-      const u=`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=tr&format=json`;
-      const j=await (await fetch(u)).json();
-      resBox.innerHTML="";
-      if(!j.results||!j.results.length){resBox.style.display="none";return;}
-      j.results.forEach(item=>{
-        const div=document.createElement("div");
-        const label=item.name+(item.admin1?", "+item.admin1:"")+" ("+(item.country_code||"")+")";
-        div.textContent=label;
-        div.onclick=()=>{
-          const custom=JSON.parse(localStorage.getItem("ng_custom_cities")||"{}");
-          custom[item.name]={lat:item.latitude,lon:item.longitude};
-          localStorage.setItem("ng_custom_cities",JSON.stringify(custom));
-          resBox.style.display="none";
-          $("searchInput").value="";
-          selectCity(item.name,item.latitude,item.longitude);
+      const u = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=tr&format=json`;
+      const resp = await fetch(u);
+      if(!resp.ok) throw new Error("geo_http_" + resp.status);
+      const j = await resp.json();
+      resBox.innerHTML = "";
+      if(!j.results || !j.results.length){ resBox.style.display = "none"; return; }
+      j.results.forEach(item => {
+        const div = document.createElement("div");
+        div.textContent = item.name + (item.admin1 ? ", " + item.admin1 : "") + (item.country_code ? " (" + item.country_code + ")" : "");
+        div.onclick = () => {
+          customCities[item.name] = {lat:item.latitude, lon:item.longitude};
+          saveJSON("ng_custom_cities", customCities);
+          resBox.style.display = "none";
+          $("searchInput").value = "";
+          selectCity(item.name, item.latitude, item.longitude);
         };
         resBox.appendChild(div);
       });
-      resBox.style.display="block";
-    }catch(err){resBox.style.display="none";}
-  },350);
+      resBox.style.display = "block";
+    }catch(err){
+      resBox.style.display = "none";
+    }
+  }, 350);
 });
-document.addEventListener("click",e=>{
-  if(!e.target.closest(".search-row"))$("searchResults").style.display="none";
+document.addEventListener("click", e => {
+  if(!e.target.closest(".search-row")) $("searchResults").style.display = "none";
 });
 
-// Çizim Fonksiyonları
+/* ==========================================================================
+   5. HAVA VERİSİ ÇEKME (PARALEL Promise.all + SAAT DİLİMİ UYUMU + FALLBACK)
+   ========================================================================== */
 function drawHours(a){
-  const e=$("hs");e.innerHTML="";
-  a.forEach((x,i)=>{
-    const d=document.createElement("div");d.className="h";
-    d.innerHTML=`<span>${i?String(x.h).padStart(2,"0")+":00":"Şimdi"}</span>
-                 <div class="wi">${wmoIcon(x.code)}</div>
-                 <b>${Math.round(x.f)}°</b>
-                 <i>💧${Math.round(x.r)}%</i>`;
+  const e = $("hs");
+  e.innerHTML = "";
+  a.forEach((x, i) => {
+    const d = document.createElement("div");
+    d.className = "h";
+    d.innerHTML = `<span>${i ? String(x.h).padStart(2,"0") + ":00" : "Şimdi"}</span>
+                   <div class="wi" aria-hidden="true">${wmoIcon(x.code)}</div>
+                   <b>${Math.round(x.f)}°</b>
+                   <i>💧${Math.round(x.r)}%</i>`;
     e.appendChild(d);
   });
 }
+
 function drawDaily(a){
-  const e=$("daily");e.innerHTML="";
-  const days=["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
-  a.forEach((x,i)=>{
-    const row=document.createElement("div");row.className="d-row";
-    const dt=new Date(x.date);
-    const label=i===0?"Bugün":days[dt.getDay()];
-    row.innerHTML=`<span class="d-day">${label}</span>
-                   <span class="d-icon">${wmoIcon(x.code)}</span>
-                   <span class="d-rain">💧${Math.round(x.r)}%</span>
-                   <span class="d-temps"><span>${Math.round(x.min)}°</span>${Math.round(x.max)}°</span>`;
+  const e = $("daily");
+  e.innerHTML = "";
+  const days = ["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
+  a.forEach((x, i) => {
+    const row = document.createElement("div");
+    row.className = "d-row";
+    const dt = new Date(x.date);
+    const label = i === 0 ? "Bugün" : days[dt.getDay()];
+    row.innerHTML = `<span class="d-day">${label}</span>
+                     <span class="d-icon" aria-hidden="true">${wmoIcon(x.code)}</span>
+                     <span class="d-rain">💧${Math.round(x.r)}%</span>
+                     <span class="d-temps"><span>${Math.round(x.min)}°</span>${Math.round(x.max)}°</span>`;
     e.appendChild(row);
   });
 }
-function show(d,live){
-  cur=d;
-  drawHours(d.hrs||[]);
-  drawDaily(d.daily||[]);
-  $("t").textContent=Math.round(d.t);
-  $("f").textContent=Math.round(d.f)+"°C";
-  $("d").textContent=describe(d);
-  $("wIcon").textContent=wmoIcon(d.code);
-  $("w").textContent=Math.round(d.w);
-  $("wDir").textContent="Yön: "+windDirText(d.wd);
-  $("r").textContent=Math.round(d.r);
-  $("rb").style.width=Math.min(100,Math.max(0,d.r))+"%";
-  $("h").textContent=Math.round(d.h);
 
-  const uv=d.uv??0,uvi=uvInfo(uv);
-  $("uv").textContent=uv.toFixed(1);
-  $("uvBadge").textContent=uvi.t;$("uvBadge").className="badge "+uvi.c;
-
-  const aqi=d.aqi??35,aqiI=aqiInfo(aqi);
-  $("aqi").textContent=Math.round(aqi);
-  $("aqiBadge").textContent=aqiI.t;$("aqiBadge").className="badge "+aqiI.c;
-
-  if(d.daily&&d.daily.length){
-    $("range").textContent=Math.round(d.daily[0].min)+"° / "+Math.round(d.daily[0].max)+"°";
+function show(d, live){
+  cur = d;
+  if(lastCityName !== activeCity.name){
+    lastCityName = activeCity.name;
+    lastPlainRecommendation = "";
+    const outEl = $("out");
+    outEl.classList.add("is-plain");
+    outEl.textContent = `${activeCity.name} için gardırobuna ve üşüme derecene göre yeni kombin oluşturmak için düğmeye bas.`;
   }
-  $("out").textContent="Önerini almak için düğmeye bas.";
-  $("note").textContent=live?`Canlı veri: Open-Meteo (${activeCity.name})`:"Çevrimdışı/önizleme: örnek veri gösteriliyor.";
+
+  drawHours(d.hrs || []);
+  drawDaily(d.daily || []);
+  $("t").textContent = Math.round(d.t);
+  $("f").textContent = Math.round(d.f) + "°C";
+  $("d").textContent = describe(d);
+  $("wIcon").textContent = wmoIcon(d.code);
+  $("w").textContent = Math.round(d.w);
+  $("wDir").textContent = "Yön: " + windDirText(d.wd);
+  $("r").textContent = Math.round(d.r);
+  $("rb").style.width = Math.min(100, Math.max(0, d.r)) + "%";
+  $("h").textContent = Math.round(d.h);
+
+  const uv = Number(d.uv ?? 0), uvi = uvInfo(uv);
+  $("uv").textContent = uv.toFixed(1);
+  $("uvBadge").textContent = uvi.t;
+  $("uvBadge").className = "badge " + uvi.c;
+
+  const aqi = Number(d.aqi ?? 35), aqiI = aqiInfo(aqi);
+  $("aqi").textContent = Math.round(aqi);
+  $("aqiBadge").textContent = aqiI.t;
+  $("aqiBadge").className = "badge " + aqiI.c;
+
+  if(d.daily && d.daily.length){
+    $("range").textContent = Math.round(d.daily[0].min) + "° / " + Math.round(d.daily[0].max) + "°";
+  }
+  $("note").textContent = live
+    ? `Canlı veri: Open-Meteo (${activeCity.name})`
+    : "Çevrimdışı / önizleme modu: örnek veri gösteriliyor.";
+
+  updateSensitivityUI();
+  renderPinterestBoard();
 }
 
-// Demo Veri Oluşturucu
 function demoData(base){
-  const h0=new Date().getHours(),hrs=[];
-  for(let i=0;i<12;i++){
-    const k=(h0+i)%24,v=Math.sin((k-9)/24*2*Math.PI);
-    hrs.push({h:k,t:base.t+v*4,f:base.f+v*4,r:Math.max(0,Math.min(100,base.r+(i-6)*4)),code:base.code});
+  const h0 = new Date().getHours(), hrs = [];
+  for(let i = 0; i < 12; i++){
+    const k = (h0 + i) % 24, v = Math.sin((k - 9) / 24 * 2 * Math.PI);
+    hrs.push({h:k, t:base.t + v*4, f:base.f + v*4, r:Math.max(0, Math.min(100, base.r + (i - 6)*4)), code:base.code});
   }
-  const daily=[];
-  for(let i=0;i<5;i++){
-    const dt=new Date(Date.now()+i*86400000);
-    daily.push({date:dt.toISOString(),min:base.t-4+i%2,max:base.t+4-i%2,r:Math.max(0,Math.min(100,base.r+(i-2)*10)),code:base.code});
+  const daily = [];
+  for(let i = 0; i < 5; i++){
+    const dt = new Date(Date.now() + i*86400000);
+    daily.push({date:dt.toISOString(), min:base.t - 4 + (i % 2), max:base.t + 4 - (i % 2), r:Math.max(0, Math.min(100, base.r + (i - 2)*10)), code:base.code});
   }
-  return {...base,hrs,daily};
+  return {...base, hrs, daily};
 }
 
-// Konum ve Veri Çekme
 function getPos(){
-  return new Promise((res,rej)=>{
-    if(!navigator.geolocation)return rej();
-    navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude}),rej,{timeout:8000});
+  return new Promise((res, rej) => {
+    if(!navigator.geolocation) return rej(new Error("no_geo"));
+    navigator.geolocation.getCurrentPosition(
+      p => res({lat:p.coords.latitude, lon:p.coords.longitude}),
+      rej,
+      {timeout:8000}
+    );
   });
 }
+
 async function load(cityObj){
-  let c=cityObj||activeCity,noLoc=false;
-  if(sel.value==="__loc"&&!cityObj){
-    try{const p=await getPos();c={name:"Konumum",lat:p.lat,lon:p.lon};activeCity=c;}
-    catch(e){noLoc=true;activeCity={name:"Bandırma",...CITIES["Bandırma"]};}
+  let c = cityObj || activeCity, noLoc = false;
+  if(sel.value === "__loc" && !cityObj){
+    try{
+      const p = await getPos();
+      c = {name:"Konumum", lat:p.lat, lon:p.lon};
+      activeCity = c;
+    }catch(e){
+      noLoc = true;
+      activeCity = {name:"Bandırma", ...CITIES["Bandırma"]};
+      sel.value = "Bandırma";
+    }
   }
-  const fallback=(CITIES[activeCity.name]||CITIES["Bandırma"]).demo;
+  const fallback = (CITIES[activeCity.name] || CITIES["Bandırma"]).demo;
   try{
-    if(noLoc)throw new Error("loc");
-    const wUrl=`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,relative_humidity_2m,weather_code&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&forecast_days=5&timezone=auto`;
-    const aUrl=`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.lat}&longitude=${c.lon}&current=european_aqi`;
-    const [wj,aj]=await Promise.all([
-      fetch(wUrl).then(r=>r.json()),
-      fetch(aUrl).then(r=>r.json()).catch(()=>({current:{european_aqi:35}}))
+    if(noLoc) throw new Error("loc");
+    const wUrl = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,relative_humidity_2m,weather_code&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&forecast_days=5&timezone=auto`;
+    const aUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.lat}&longitude=${c.lon}&current=european_aqi`;
+
+    /* İki servis paralel çağrılır; hava kalitesi hatası ana ekranı bozmaz */
+    const [wj, aj] = await Promise.all([
+      fetch(wUrl).then(r => { if(!r.ok) throw new Error("forecast_" + r.status); return r.json(); }),
+      fetch(aUrl).then(r => { if(!r.ok) throw new Error("aqi_" + r.status); return r.json(); }).catch(() => ({current:{european_aqi:35}}))
     ]);
-    const hr=new Date().getHours(),H=wj.hourly,D=wj.daily;
-    const hrs=[];
-    for(let i=0;i<12;i++){
-      const k=hr+i;
-      hrs.push({h:k%24,t:H.temperature_2m[k],f:H.apparent_temperature[k],r:H.precipitation_probability[k]||0,code:H.weather_code[k]||0});
+
+    const H = wj.hourly, D = wj.daily;
+    /* Hedef şehrin kendi saat dilimindeki güncel saati bul */
+    let startIdx = 0;
+    if(Array.isArray(H.time) && wj.current && wj.current.time){
+      const curPrefix = String(wj.current.time).slice(0, 13);
+      const found = H.time.findIndex(tStr => String(tStr).slice(0, 13) === curPrefix);
+      startIdx = found >= 0 ? found : new Date().getHours();
+    } else {
+      startIdx = new Date().getHours();
     }
-    const daily=[];
-    for(let i=0;i<5;i++){
-      daily.push({date:D.time[i],min:D.temperature_2m_min[i],max:D.temperature_2m_max[i],r:D.precipitation_probability_max[i]||0,code:D.weather_code[i]||0});
+
+    const hrs = [];
+    const totalHours = Array.isArray(H.temperature_2m) ? H.temperature_2m.length : 0;
+    for(let i = 0; i < 12; i++){
+      const k = startIdx + i;
+      if(k >= totalHours) break;
+      const labelHour = Array.isArray(H.time) && H.time[k] ? Number(String(H.time[k]).slice(11, 13)) : (k % 24);
+      hrs.push({
+        h: Number.isNaN(labelHour) ? (k % 24) : labelHour,
+        t: H.temperature_2m[k],
+        f: H.apparent_temperature[k],
+        r: H.precipitation_probability[k] || 0,
+        code: H.weather_code[k] || 0
+      });
     }
+
+    const daily = [];
+    const dayCount = Array.isArray(D.time) ? Math.min(5, D.time.length) : 0;
+    for(let i = 0; i < dayCount; i++){
+      daily.push({
+        date: D.time[i],
+        min: D.temperature_2m_min[i],
+        max: D.temperature_2m_max[i],
+        r: D.precipitation_probability_max[i] || 0,
+        code: D.weather_code[i] || 0
+      });
+    }
+
     show({
-      t:wj.current.temperature_2m,
-      f:wj.current.apparent_temperature,
-      w:wj.current.wind_speed_10m,
-      wd:wj.current.wind_direction_10m,
-      h:wj.current.relative_humidity_2m,
-      code:wj.current.weather_code,
-      r:H.precipitation_probability[hr]||0,
-      uv:D.uv_index_max[0]||0,
-      aqi:aj.current?.european_aqi||35,
-      hrs,daily
-    },true);
+      t: wj.current.temperature_2m,
+      f: wj.current.apparent_temperature,
+      w: wj.current.wind_speed_10m,
+      wd: wj.current.wind_direction_10m,
+      h: wj.current.relative_humidity_2m,
+      code: wj.current.weather_code,
+      r: (H.precipitation_probability && H.precipitation_probability[startIdx]) || 0,
+      uv: (D.uv_index_max && D.uv_index_max[0]) || 0,
+      aqi: (aj.current && aj.current.european_aqi != null) ? aj.current.european_aqi : 35,
+      hrs, daily
+    }, true);
   }catch(e){
-    show(demoData(fallback),false);
-    if(noLoc)$("note").textContent="Konum izni alınamadı, örnek veri gösteriliyor.";
+    show(demoData(fallback), false);
+    if(noLoc) $("note").textContent = "Konum izni alınamadı, Bandırma örnek verisi gösteriliyor.";
   }
   renderFavs();
 }
 
-// Kural Tabanlı Kıyafet Önerisi (Yedek)
-function rules(d){
-  const cold=$("coldLevel").value;
-  const act=$("activity").value;
-  let adj=0;
-  if(cold==="cold")adj=-3;
-  else if(cold==="warm")adj=3;
-  const eff=d.f+adj;
+/* ==========================================================================
+   6. HASSAS ÜŞÜME DERECESİ YÖNETİMİ
+   ========================================================================== */
+const savedSens = safeGet("ng_sensitivity");
+if(savedSens && SENSITIVITY_PROFILES[savedSens]) $("coldSlider").value = savedSens;
 
-  const p=[];
-  if(eff<=0)p.push("Kalın mont, atkı, bere ve eldiven şart; altına termal giy.");
-  else if(eff<=8)p.push("Kalın mont, kazak ve uzun pantolon giy; bere iyi gider.");
-  else if(eff<=15)p.push("Ceket veya hırka ile uzun kollu bir şey giy.");
-  else if(eff<=22)p.push("İnce bir ceket yeter; tişört üstüne hırka alabilirsin.");
-  else p.push("Tişört ve rahat, ince kumaşlar yeterli.");
-
-  if(d.uv>=6)p.push("UV indeksi yüksek: güneş kremi, gözlük ve şapka önerilir.");
-  if(d.r>=50)p.push("Yağmur ihtimali yüksek: şemsiye veya yağmurluk al.");
-  if(d.w>=25)p.push("Rüzgar sert, rüzgar geçirmeyen bir dış katman seç.");
-  if(d.aqi>80)p.push("Hava kalitesi düşük, açık havada uzun süreli efordan kaçın.");
-
-  if(act==="sport")p.push("Spor için ter tutmayan, nefes alabilen katmanlar tercih et.");
-  else if(act==="allday")p.push("Akşama kadar dışarıda olacaksan çıkarılabilir bir üst katman al.");
-  else if(act==="formal")p.push("Şık bir kaban veya trençkot ile kombinini tamamlayabilirsin.");
-
-  return p.join(" ");
+function getSensitivity(){
+  const val = Number($("coldSlider").value) || 3;
+  return {level: val, ...SENSITIVITY_PROFILES[val]};
 }
 
-// Kıyafet Önerisi Butonu (AI + Yedek Kural)
-$("ask").onclick=async()=>{
-  if(!cur)return;
-  const b=$("ask"),o=$("out");b.disabled=true;o.textContent="Düşünüyorum…";
-  const d=cur;
-  const coldMap={cold:"çabuk üşüyen biri",normal:"normal üşüyen biri",warm:"sıcakkanlı biri"};
-  const actMap={daily:"günlük/okul/iş",sport:"spor veya yürüyüş",allday:"akşama kadar dışarıda",formal:"şık/özel davet"};
-  const H=d.hrs&&d.hrs.length?d.hrs:[{f:d.f,r:d.r}];
-  const mn=Math.min(...H.map(x=>x.f)),mx=Math.max(...H.map(x=>x.f)),mr=Math.max(...H.map(x=>x.r));
+function getEffectiveTemp(d){
+  return d.f + getSensitivity().offset + calibFor(d);
+}
+
+function updateSensitivityUI(){
+  const sens = getSensitivity();
+  $("sensLabel").textContent = sens.label;
+  const sign = sens.offset > 0 ? "+" : "";
+  $("sensOffset").textContent = `${sign}${sens.offset}°C etki`;
+  $("sensDesc").textContent = sens.desc;
+  safeSet("ng_sensitivity", String(sens.level));
+
+  if(cur){
+    $("personalTempTag").textContent = `Senin algın: ${Math.round(getEffectiveTemp(cur))}°C`;
+    updateQuickPinterestLink();
+    renderPet(); renderRisk(); renderFigure(); renderLogCard(); checkNotifs();
+  }
+}
+
+$("coldSlider").addEventListener("input", () => {
+  updateSensitivityUI();
+  renderPinterestBoard();
+});
+$("activity").addEventListener("change", () => { updateQuickPinterestLink(); renderPinterestBoard(); });
+$("stylePref").addEventListener("change", () => { updateQuickPinterestLink(); renderPinterestBoard(); });
+
+/* ==========================================================================
+   7. DİJİTAL GARDIROP YÖNETİMİ
+   ========================================================================== */
+function renderWardrobe(){
+  $("wCount").textContent = wardrobe.length;
+  const list = $("wardrobeList");
+  list.innerHTML = "";
+  const filtered = activeCatFilter === "all"
+    ? wardrobe
+    : wardrobe.filter(x => x.cat === activeCatFilter);
+
+  if(!filtered.length){
+    const empty = document.createElement("div");
+    empty.style.cssText = "text-align:center;color:var(--mute);padding:18px;font-size:.86rem";
+    empty.textContent = "Bu kategoride henüz parça yok. Yukarıdan ekleyebilirsin.";
+    list.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "w-item";
+    const safeName = escapeHtml(item.name);
+    const safeColor = escapeHtml(item.color);
+    const safeColorName = escapeHtml(item.colorName);
+    row.innerHTML = `
+      <div class="w-item-info">
+        <span class="color-dot" style="background:${safeColor}"></span>
+        <div style="min-width:0">
+          <div class="w-item-title">${safeName}</div>
+          <div class="w-item-meta">${CAT_NAMES[item.cat] || ""} · ${WARMTH_NAMES[item.warmth] || ""} · ${safeColorName}${item.rain ? " · 💧 Korumalı" : ""}</div>
+        </div>
+      </div>
+      <button class="del-btn" type="button" aria-label="Sil">Sil</button>
+    `;
+    row.querySelector(".del-btn").onclick = () => {
+      wardrobe = wardrobe.filter(x => x.id !== item.id);
+      saveJSON("ng_wardrobe_v2", wardrobe);
+      renderWardrobe();
+      showToast("Parça gardıroptan çıkarıldı.");
+    };
+    list.appendChild(row);
+  });
+}
+
+$("addItemBtn").onclick = () => {
+  const name = $("itemName").value.trim();
+  if(!name){
+    showToast("Lütfen kıyafet adını yaz.");
+    $("itemName").focus();
+    return;
+  }
+  const [color, colorName] = $("itemColor").value.split("|");
+  const newItem = {
+    id: Date.now(),
+    name,
+    cat: $("itemCat").value,
+    warmth: Number($("itemWarmth").value),
+    color,
+    colorName,
+    rain: Number($("itemRain").value)
+  };
+  wardrobe.unshift(newItem);
+  saveJSON("ng_wardrobe_v2", wardrobe);
+  $("itemName").value = "";
+  renderWardrobe();
+  showToast(`"${name}" gardırobuna eklendi!`);
+};
+
+/* İki adımlı güvenli sıfırlama (confirm() kullanmadan) */
+let resetArmed = false;
+let resetTimer = null;
+$("resetWardrobeBtn").onclick = () => {
+  const btn = $("resetWardrobeBtn");
+  if(!resetArmed){
+    resetArmed = true;
+    btn.textContent = "⚠️ Emin misin? Tekrar bas";
+    btn.style.borderColor = "var(--bad)";
+    btn.style.color = "var(--bad)";
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      resetArmed = false;
+      btn.textContent = "↺ Varsayılanları Yükle";
+      btn.style.borderColor = "";
+      btn.style.color = "";
+    }, 3500);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetArmed = false;
+  btn.textContent = "↺ Varsayılanları Yükle";
+  btn.style.borderColor = "";
+  btn.style.color = "";
+  wardrobe = DEFAULT_WARDROBE.map(item => ({...item}));
+  saveJSON("ng_wardrobe_v2", wardrobe);
+  renderWardrobe();
+  showToast("Varsayılan gardırop parçaları yüklendi.");
+};
+
+document.querySelectorAll("#catFilters .chip").forEach(chip => {
+  chip.onclick = () => {
+    activeCatFilter = chip.dataset.cat;
+    document.querySelectorAll("#catFilters .chip").forEach(c => c.classList.toggle("active", c === chip));
+    renderWardrobe();
+  };
+});
+
+/* ==========================================================================
+   8. AKILLI GARDIROP SEÇİCİ & PINTEREST KOMBİN İLHAM MOTORU
+   ========================================================================== */
+function pickWardrobeOutfit(d){
+  const eff = getEffectiveTemp(d);
+  const rainy = d.r >= 45 || (d.hrs && d.hrs.some(h => h.r >= 55));
+  const windy = d.w >= 22;
+
+  /* Hedef kalınlık puanı: 1 (yazlık), 2 (mevsimlik), 3 (kışlık) */
+  let targetWarmth = 2;
+  if(eff <= 7) targetWarmth = 3;
+  else if(eff >= 21) targetWarmth = 1;
+
+  const pickBest = (cat, preferRain = false) => {
+    const items = wardrobe.filter(x => x.cat === cat);
+    if(!items.length) return null;
+    return items.slice().sort((a, b) => {
+      const scoreA = Math.abs(a.warmth - targetWarmth) * 2 - (preferRain && a.rain ? 1.5 : 0);
+      const scoreB = Math.abs(b.warmth - targetWarmth) * 2 - (preferRain && b.rain ? 1.5 : 0);
+      return scoreA - scoreB;
+    })[0];
+  };
+
+  const ust = pickBest("ust", false);
+  const alt = pickBest("alt", false);
+  const needOuter = eff <= 19 || rainy || windy;
+  const dis = needOuter ? pickBest("dis", rainy || windy) : null;
+  const ayakkabi = pickBest("ayakkabi", rainy);
+
+  const accList = wardrobe.filter(x => x.cat === "aksesuar");
+  let aksesuar = null;
+  if(rainy) aksesuar = accList.find(x => x.rain === 1 || /şemsiye/i.test(x.name)) || accList[0];
+  else if(eff <= 8) aksesuar = accList.find(x => x.warmth === 3) || accList[0];
+  else if(d.uv >= 5) aksesuar = accList.find(x => /gözlük|şapka/i.test(x.name) || x.warmth === 1) || accList[0];
+
+  return {ust, alt, dis, ayakkabi, aksesuar, eff, rainy, windy, targetWarmth};
+}
+
+function buildPinterestIdeas(d){
+  const eff = getEffectiveTemp(d);
+  const rainy = d.r >= 45;
+  const style = $("stylePref").value;
+  const act = $("activity").value;
+  const picked = pickWardrobeOutfit(d);
+
+  const styleLabels = {
+    casual: "minimal günlük",
+    street: "streetwear oversize",
+    chic: "old money klasik şık",
+    cozy: "katmanlı cozy"
+  };
+  const actLabels = {
+    daily: "okul ofis",
+    sport: "spor yürüyüş",
+    allday: "gün boyu rahat",
+    formal: "şık davet"
+  };
+
+  let seasonWord = "sonbahar bahar mevsimlik";
+  if(eff <= 7) seasonWord = "kışlık soğuk hava";
+  else if(eff >= 21) seasonWord = "yazlık sıcak hava";
+
+  const rainWord = rainy ? " yağmurlu gün" : "";
+  const pieceKeyword = picked.dis ? picked.dis.name : (picked.ust ? picked.ust.name : "kombin");
+  const mainQuery = `${seasonWord}${rainWord} ${styleLabels[style]} kombin ${pieceKeyword}`.trim();
+
+  const cards = [
+    {
+      badge: "Gardırobunla Eşleşen",
+      title: `${picked.dis ? picked.dis.name : (picked.ust ? picked.ust.name : "Günlük")} Kombini`,
+      desc: `Dolabındaki ${picked.ust ? picked.ust.name : "üst"} ve ${picked.alt ? picked.alt.name : "alt"} parçalarıyla uyumlu Pinterest kombinleri.`,
+      query: `${picked.dis ? picked.dis.name : ""} ${picked.ust ? picked.ust.name : ""} ${picked.alt ? picked.alt.name : ""} kombin`.trim(),
+      grad: "linear-gradient(135deg,#12303a,#2b8fb3)",
+      palette: [picked.ust?.color || "#f8fafc", picked.alt?.color || "#3b82f6", picked.dis?.color || "#d6c5b3"]
+    },
+    {
+      badge: `${Math.round(eff)}°C Algı İçin`,
+      title: `${seasonWord.split(" ")[0].toUpperCase()} ${styleLabels[style]}`,
+      desc: `${getSensitivity().label} profilin ve ${actLabels[act]} planın için Pinterest stil panosu.`,
+      query: mainQuery,
+      grad: "linear-gradient(135deg,#e8743b,#b94a26)",
+      palette: ["#e8743b", "#d6c5b3", "#1e293b"]
+    },
+    {
+      badge: rainy ? "Yağmur Modu 💧" : "Katmanlama İpucu",
+      title: rainy ? "Yağmurlu Gün Şıklığı" : "Gün İçi Katmanlı Stil",
+      desc: rainy ? "Islanmadan şık kalabileceğin trençkot, bot ve şemsiye kombinleri." : "Sabah serin, öğlen ılık havaya uyum sağlayan katmanlı Pinterest fikirleri.",
+      query: rainy ? `yağmurlu gün ${styleLabels[style]} kombin trençkot bot` : `katmanlı giyim ${seasonWord} ${styleLabels[style]} outfit`,
+      grad: "linear-gradient(135deg,#2b8fb3,#1b4d63)",
+      palette: ["#2b8fb3", "#64748b", "#f8fafc"]
+    },
+    {
+      badge: "Renk Uyumu",
+      title: "Monokrom & Nötr Tonlar",
+      desc: "Bej, siyah, gri ve denim tonlarıyla zahmetsizce şık görünen kombin fikirleri.",
+      query: `minimalist nötr renkler ${seasonWord} kombin pinterest`,
+      grad: "linear-gradient(135deg,#334155,#7c5e48)",
+      palette: ["#d6c5b3", "#7c2d12", "#1e293b"]
+    }
+  ];
+
+  return {mainQuery, cards};
+}
+
+function pinterestSearchUrl(query){
+  return `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(query)}`;
+}
+
+function updateQuickPinterestLink(){
+  if(!cur) return;
+  const {mainQuery} = buildPinterestIdeas(cur);
+  $("quickPinLink").href = pinterestSearchUrl(mainQuery);
+}
+
+function renderPinterestBoard(){
+  if(!cur) return;
+  const {cards} = buildPinterestIdeas(cur);
+  const sens = getSensitivity();
+  $("pinContextText").textContent = `${activeCity.name} (${Math.round(cur.f)}°C hissedilen → ${sens.label} profilinle ${Math.round(getEffectiveTemp(cur))}°C algı) için Pinterest kombin ilhamları:`;
+
+  const grid = $("pinGrid");
+  grid.innerHTML = "";
+  cards.forEach(c => {
+    const el = document.createElement("article");
+    el.className = "pin-card";
+    el.innerHTML = `
+      <div class="pin-visual" style="background:${c.grad}">
+        <span class="pin-badge">${escapeHtml(c.badge)}</span>
+        <div class="pin-palette">
+          ${c.palette.map(hex => `<span style="background:${escapeHtml(hex)}"></span>`).join("")}
+        </div>
+      </div>
+      <div class="pin-body">
+        <h3>${escapeHtml(c.title)}</h3>
+        <p>${escapeHtml(c.desc)}</p>
+        <a class="pin-link" href="${pinterestSearchUrl(c.query)}" target="_blank" rel="noopener noreferrer">📌 Pinterest'te Gör ↗</a>
+      </div>
+    `;
+    grid.appendChild(el);
+  });
+  renderSavedPins();
+}
+
+function renderSavedPins(){
+  const box = $("savedPinsList");
+  box.innerHTML = "";
+  if(!savedPins.length){
+    const empty = document.createElement("div");
+    empty.style.cssText = "font-size:.8rem;color:var(--mute);text-align:center;padding:8px";
+    empty.textContent = "Henüz kayıtlı Pinterest pinin yok.";
+    box.appendChild(empty);
+    return;
+  }
+  savedPins.forEach(p => {
+    const row = document.createElement("div");
+    row.className = "saved-pin-row";
+
+    const link = document.createElement("a");
+    link.href = isValidHttpUrl(p.url) ? p.url : "#";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = `📌 ${p.title} ↗`;
+
+    const del = document.createElement("button");
+    del.className = "del-btn";
+    del.type = "button";
+    del.setAttribute("aria-label", "Sil");
+    del.textContent = "Sil";
+    del.onclick = () => {
+      savedPins = savedPins.filter(x => x.id !== p.id);
+      saveJSON("ng_saved_pins", savedPins);
+      renderSavedPins();
+      showToast("Pin panodan kaldırıldı.");
+    };
+
+    row.appendChild(link);
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+$("savePinBtn").onclick = () => {
+  const title = $("pinTitle").value.trim();
+  const url = $("pinUrl").value.trim();
+  if(!title || !isValidHttpUrl(url)){
+    showToast("Geçerli bir kombin adı ve https:// bağlantısı gir.");
+    return;
+  }
+  savedPins.unshift({id:Date.now(), title, url});
+  saveJSON("ng_saved_pins", savedPins);
+  $("pinTitle").value = "";
+  $("pinUrl").value = "";
+  renderSavedPins();
+  showToast("Pinterest kombini panona kaydedildi!");
+};
+
+/* ==========================================================================
+   9. DETAYLI KOMBİN MOTORU (YAPAY ZEKA + ZENGİN KURAL TABANLI YEDEK)
+   ========================================================================== */
+function buildDetailedFallbackOutfit(d){
+  const sens = getSensitivity();
+  const act = $("activity").value;
+  const style = $("stylePref").value;
+  const picked = pickWardrobeOutfit(d);
+
+  const H = d.hrs && d.hrs.length ? d.hrs : [{f:d.f, r:d.r}];
+  const mn = Math.round(Math.min(...H.map(x => x.f)));
+  const mx = Math.round(Math.max(...H.map(x => x.f)));
+  const diff = mx - mn;
+
+  const styleTip = {
+    casual: "Sade kesimler ve rahat kalıplarla zahmetsiz bir günlük görünüm yakala.",
+    street: "Üst parçayı dökümlü kullanıp dış giyimi açık bırakarak sokak stili havası kat.",
+    chic: "Ton sür ton parçalarla derli toplu ve zamansız bir silüet oluştur.",
+    cozy: "Yumuşak dokulu katmanları birleştirerek hem sıcak hem konforlu kal."
+  }[style];
+
+  let mainAlert = "";
+  if(picked.rainy) mainAlert = "Yağış ihtimali yüksek olduğu için su tutmayan dış katman ve şemsiye al.";
+  else if(picked.windy) mainAlert = `Rüzgar ${Math.round(d.w)} km/s hızında; rüzgar kesen bir dış parça tercih et.`;
+  else if(diff >= 7 || act === "allday") mainAlert = `Gün içinde sıcaklık ${mn}°C–${mx}°C arası değişecek, çıkarılabilir bir katman ekle.`;
+  else if(d.uv >= 5) mainAlert = `UV indeksi (${Number(d.uv).toFixed(1)}) yüksek, güneş kremi ve gözlük eklemeyi unutma.`;
+
+  /* İlk bölüm: en fazla 4 kısa cümle */
+  const V = VOICE[sens.level];
+  const pk = a => a[Math.floor(Math.random() * a.length)];
+  const summarySentences = [
+    pk(V.open),
+    `Hava <b>${Math.round(d.f)}°C</b> hissediliyor ama sen bunu <b>${Math.round(picked.eff)}°C</b> gibi algılayacaksın.`,
+    escapeHtml(sens.fabricTip),
+    escapeHtml(mainAlert),
+    escapeHtml(styleTip),
+    histCtx(d).fallback,
+    pk(V.close)
+  ].filter(Boolean).join(" ");
+
+  const ustName = escapeHtml(picked.ust ? picked.ust.name : "Hava uygun üst parça");
+  const altName = escapeHtml(picked.alt ? picked.alt.name : "Rahat pantolon");
+  const disName = escapeHtml(picked.dis ? picked.dis.name : "Gerekmiyor (İnce katman yeter)");
+  const shoeName = escapeHtml(picked.ayakkabi ? picked.ayakkabi.name : "Günlük ayakkabı");
+  const accHtml = picked.aksesuar ? `<div><b>Aksesuar:</b> ${escapeHtml(picked.aksesuar.name)}</div>` : "";
+
+  const html = `<h3>🎯 ${escapeHtml(sens.label)} İçin Özet</h3><div>${summarySentences}</div><h3>🧥 Gardırobundan Seçilen Kombin</h3><div class="outfit-pieces"><div class="piece-card"><small>Üst Giyim</small><b>${ustName}</b></div><div class="piece-card"><small>Alt Giyim</small><b>${altName}</b></div><div class="piece-card"><small>Dış Giyim</small><b>${disName}</b></div><div class="piece-card"><small>Ayakkabı</small><b>${shoeName}</b></div></div>${accHtml}`;
+
+  const plainText = `${sens.label} (${Math.round(picked.eff)}°C algı) kombini: ${picked.ust ? picked.ust.name : "Üst"}, ${picked.alt ? picked.alt.name : "Alt"}${picked.dis ? ", " + picked.dis.name : ""}, ${picked.ayakkabi ? picked.ayakkabi.name : "Ayakkabı"}. ${styleTip}`;
+  return {html, plainText};
+}
+
+$("ask").onclick = async () => {
+  if(!cur) return;
+  const b = $("ask"), o = $("out");
+  b.disabled = true;
+  renderFigure();
+  o.classList.add("is-plain");
+  o.textContent = "Gardırobunu inceliyorum ve senin üşüme derecene göre kombin hazırlıyorum…";
+
+  const d = cur;
+  const sens = getSensitivity();
+  const picked = pickWardrobeOutfit(d);
+  const H = d.hrs && d.hrs.length ? d.hrs : [{f:d.f, r:d.r}];
+  const mn = Math.min(...H.map(x => x.f)), mx = Math.max(...H.map(x => x.f)), mr = Math.max(...H.map(x => x.r));
+
+  const wardrobeSummary = wardrobe.map(x => `${x.name} (${CAT_NAMES[x.cat]}, ${WARMTH_NAMES[x.warmth]}, ${x.colorName})`).join("; ");
+  const actMap = {daily:"günlük/okul/iş", sport:"spor veya yürüyüş", allday:"akşama kadar dışarıda", formal:"şık/özel davet"};
+  const styleMap = {casual:"rahat ve minimal", street:"streetwear ve oversize", chic:"old money ve klasik şık", cozy:"yumuşak ve katmanlı"};
 
   try{
-    if(typeof claude==="undefined")throw new Error("no_ai");
-    const s=await claude.use("sample");
-    if(!s)throw new Error("none");
-    const q=`Sen samimi bir kıyafet danışmanısın. Türkçe, en fazla 3 kısa cümleyle, emojisiz yanıt ver. Kullanıcı ${coldMap[$("coldLevel").value]} ve planı: ${actMap[$("activity").value]}. Hava: sıcaklık ${Math.round(d.t)}°C, hissedilen ${Math.round(d.f)}°C, rüzgar ${Math.round(d.w)} km/s, yağmur ihtimali %${Math.round(d.r)}, nem %${Math.round(d.h)}, UV ${d.uv}, hava kalitesi (AQI) ${d.aqi}. Önümüzdeki 12 saatte hissedilen ${Math.round(mn)}–${Math.round(mx)}°C arası, en yüksek yağmur ihtimali %${Math.round(mr)}. Buna göre ne giymeli ve hangi aksesuarları almalı?`;
-    await s(q,{modelTier:"quick",onText:({text})=>{o.textContent=text}});
+    if(typeof claude === "undefined") throw new Error("no_ai");
+    const s = await claude.use("sample");
+    if(!s) throw new Error("none");
+
+    const V = VOICE[sens.level], rk = sickRisk(d), who = userNameVal() || hitapNow;
+    const pcs = [picked.ust, picked.alt, picked.dis, picked.ayakkabi, picked.aksesuar].filter(Boolean).map(x => x.name).join(", ");
+    const prompt = `Sen kullanıcının samimi, sıcakkanlı bir arkadaşı olan kişisel stil danışmanısın. Türkçe yaz.
+Kullanıcı profili: ${sens.label} (${sens.short}, sıcaklık algısı ${sens.offset}°C kayıyor; yani ${Math.round(d.f)}°C havayı ${Math.round(picked.eff)}°C gibi hissediyor).
+Planı: ${actMap[$("activity").value]}. Tarzı: ${styleMap[$("stylePref").value]}.
+Hava durumu (${activeCity.name}): Sıcaklık ${Math.round(d.t)}°C, hissedilen ${Math.round(d.f)}°C, rüzgar ${Math.round(d.w)} km/s, yağmur ihtimali %${Math.round(d.r)}, nem %${Math.round(d.h)}, UV ${Number(d.uv).toFixed(1)}, hava kalitesi (AQI) ${Math.round(d.aqi)}. Önümüzdeki 12 saatte hissedilen ${Math.round(mn)}–${Math.round(mx)}°C, en yüksek yağmur ihtimali %${Math.round(mr)}.
+Kullanıcının gardırobundaki parçalar: ${wardrobeSummary}.
+Konuşma tarzın: ${V.ton}. Bu tarz diğer üşüme seviyelerinden belirgin biçimde farklı olsun; kullanıcıya "${who}" diye hitap et, kalıp cümlelerden kaçın.
+Hastalık radarı: ${rk.level} risk${rk.why.length ? " (" + rk.why.join("; ") + ")" : ""}; risk orta veya yüksekse bunu tek cümleyle nazikçe an.
+Uygulamanın seçtiği kombin: ${pcs}; bunu kullan ve neden uygun olduğunu söyle.
+${histCtx(d).prompt}
+
+Lütfen sadece şu 2 kısa bölümle yanıtla, ekstra başlık veya uzun açıklama ekleme:
+1. Hava & Stil Özeti: En fazla 4 kısa cümle olsun (üşüme derecesine göre hava yorumu, yağmur/rüzgar/UV uyarısı ve seçilen tarz/etkinlik için tek cümlelik kısa bir kombin ipucu).
+2. Gardırobundan Önerilen Kombin: Üst, alt, dış giyim, ayakkabı ve aksesuarı kullanıcının gardırobundan seçerek kısa maddeler halinde yaz.`;
+
+    await s(prompt, {
+      modelTier: "quick",
+      onText: ({text}) => {
+        o.classList.add("is-plain");
+        o.textContent = text;
+        lastPlainRecommendation = text;
+      }
+    });
   }catch(e){
-    o.textContent=rules(d);
+    const fb = buildDetailedFallbackOutfit(d);
+    o.classList.remove("is-plain");
+    o.innerHTML = fb.html;
+    lastPlainRecommendation = fb.plainText;
   }
-  b.disabled=false;
+  b.disabled = false;
 };
 
-// Kopyala ve Paylaş
-$("copyBtn").onclick=()=>{
-  const txt=`${activeCity.name} (${$("t").textContent}°C) için öneri: ${$("out").textContent}`;
-  navigator.clipboard.writeText(txt).then(()=>{
-    const b=$("copyBtn");const old=b.textContent;b.textContent="✅ Kopyalandı";
-    setTimeout(()=>b.textContent=old,1600);
-  });
+/* ==========================================================================
+   10. KOPYALA & PAYLAŞ (alert() KULLANMADAN TOAST VE FALLBACK İLE)
+   ========================================================================== */
+$("copyBtn").onclick = async () => {
+  const txt = `${activeCity.name} (${$("t").textContent}°C) için Ne Giysem? kombinim:\n${lastPlainRecommendation || $("out").innerText}`;
+  const ok = await copyTextSafe(txt);
+  showToast(ok ? "Kombin panoya kopyalandı!" : "Kopyalama başarısız oldu.");
 };
-$("shareBtn").onclick=async()=>{
-  const txt=`${activeCity.name} (${$("t").textContent}°C) için Ne Giysem? önerisi:\n${$("out").textContent}`;
+
+$("shareBtn").onclick = async () => {
+  const txt = `${activeCity.name} (${$("t").textContent}°C) için Ne Giysem? kombinim:\n${lastPlainRecommendation || $("out").innerText}`;
   if(navigator.share){
-    try{await navigator.share({title:"Ne Giysem?",text:txt});}catch(e){}
-  }else{
-    navigator.clipboard.writeText(txt);
-    alert("Paylaşım desteklenmiyor, öneri panoya kopyalandı!");
+    try{
+      await navigator.share({title:"Ne Giysem? Kombin Önerim", text:txt});
+      return;
+    }catch(e){
+      if(e && e.name === "AbortError") return;
+    }
   }
+  const ok = await copyTextSafe(txt);
+  showToast(ok ? "Paylaşım desteklenmiyor, kombin panoya kopyalandı!" : "Paylaşım bu tarayıcıda desteklenmiyor.");
 };
 
-sel.onchange=()=>{
-  if(sel.value==="__loc")load();
-  else selectCity(sel.value,CITIES[sel.value].lat,CITIES[sel.value].lon);
+/* Şehir açılır listesi değişim olayı */
+sel.onchange = () => {
+  const val = sel.value;
+  if(val === "__loc") load();
+  else if(CITIES[val]) selectCity(val, CITIES[val].lat, CITIES[val].lon);
+  else if(customCities[val]) selectCity(val, customCities[val].lat, customCities[val].lon);
 };
 
+/* ==========================================================================
+   YENİ: SELAMLAMA, EVCİL HAYVAN, KOMBİN ÇİZİMİ, HASTALIK RADARI, ÜŞÜME SESLERİ
+   ========================================================================== */
+const VOICE = {
+  1:{ton:"çok şefkatli, hafif telaşlı, koruyucu bir arkadaş; 'aman', 'sakın', 'canım' gibi sözler kullanır ve sıcak tutan detaylara takılır",
+     open:["Aman canım, sen çabuk üşürsün, bugün için sıkı bir plan yaptım.","Biliyorum üşümeye gelemezsin, o yüzden önlemi baştan aldım.","Sakın ince çıkma, seni üşütmem!"],
+     close:["Eve gelince sıcak bir şeyler iç, olur mu?","Eldivenini de unutma, söz mü? 🧣","Üşürsen bana kızarsın, şimdiden söyleyeyim."]},
+  2:{ton:"şefkatli ama pratik, hep yedek katman taşıyan bir arkadaş; 'yanına bir hırka at' dilinde konuşur",
+     open:["Biraz çabuk üşüdüğünü bildiğim için sana ekstra bir katman ayırdım.","Hava idare eder ama sen yine de hırkasız çıkma.","Akşam serinleyince sen hemen fark edersin, ona göre hazırlandım."],
+     close:["Çantana ince bir hırka at, işine yarar.","Akşama doğru ayazlarsa sakın direnme, giy.","Yanında yedek bir şal olsun, rahat edersin."]},
+  3:{ton:"dengeli, rahat, sohbet havasında bir arkadaş; net, sakin ve fazla süslemeden konuşur",
+     open:["Bugün her şey yolunda görünüyor, sade bir plan yaptım.","Hava dengeli, kombinin de öyle olsun istedim.","Karar vermek kolay, hemen anlatayım."],
+     close:["Gerisi sende, keyifli bir gün olsun.","Böyle çıkarsan rahat edersin.","Bence bu kombin işini görür."]},
+  4:{ton:"enerjik ve esprili bir arkadaş; 'sen zaten kolay üşümezsin' diyerek hafif giyinmeyi över",
+     open:["Sen zaten pek üşümezsin, o yüzden hafif ve rahat bir kombin seçtim.","Soğuktan korkan sen değilsin, kalın şeyleri bu sefer rafta bırakıyoruz.","Bugün sana ferah bir kombin var, kalın kazaklar kıskanacak."],
+     close:["Kapalı mekanda bunalırsan katmanı çıkarırsın, hazırlıklıyız.","Fazla sıkıştırma kendini, rahat nefes al.","Bu kombinle gün boyu havalı ve rahat olursun 😎"]},
+  5:{ton:"çok enerjik, şakacı, 'sen koca bir sobasın' tarzı espriler yapan; terletmeyen ferah parçaları öne çıkarır",
+     open:["Sobasın sen, kalın bir şey giyersen pişersin! En hafif kombini seçtim.","Sıcakkanlı dostum, bugün terleme riskine karşı ince kalıyoruz.","Sen üşümezsin, ben de üşütmem; ferah bir plan hazırladım."],
+     close:["Yanına su almayı unutma, sobacığım 🔥","Montu eve bırak, kendine güven.","Kombin ferah, sen de zaten ısıtıcısın."]}
+};
+const HITAP = ["güzel insan","canım","güneş","tatlım","sevgili dostum","şampiyon"];
+const hitapNow = HITAP[Math.floor(Math.random() * HITAP.length)];
+const PETS = ["🐱","🐶","🐰","🦊","🐼"];
+const SOUNDS = ["Miyav","Hav hav","Pıt pıt","Çınn","Mırr"];
+let petIdx = Number(safeGet("ng_pet_idx")) || 0;
+if(!(petIdx >= 0 && petIdx < PETS.length)) petIdx = 0;
+let sickLog = loadJSON("ng_sick_log", []);
+if(!Array.isArray(sickLog)) sickLog = [];
+$("petName").value = safeGet("ng_pet_name") || "";
+$("userName").value = safeGet("ng_user_name") || "";
+function userNameVal(){ return ($("userName").value || "").trim(); }
+
+function renderGreeting(){
+  const h = new Date().getHours();
+  let w, e, sub;
+  if(h >= 5 && h < 11){ w = "Günaydın"; e = "☀️"; sub = "Güne başlamadan dışarının nasıl olduğuna bir bakalım."; }
+  else if(h >= 11 && h < 17){ w = "Tünaydın"; e = "🌤️"; sub = "Öğleden sonra için hava ve kombin planın hazır."; }
+  else if(h >= 17 && h < 22){ w = "İyi akşamlar"; e = "🌆"; sub = "Akşam serinliğine karşı hazırlıklı olalım."; }
+  else { w = "İyi geceler"; e = "🌙"; sub = "Yarın için havaya şimdiden göz atabilirsin."; }
+  $("greetMain").textContent = `${w}, ${userNameVal() || hitapNow} ${e}`;
+  $("greetSub").textContent = sub;
+}
+
+function renderPet(){
+  if(!cur) return;
+  const eff = getEffectiveTemp(cur), rk = sickRisk(cur);
+  const acc = [];
+  if(eff <= 8) acc.push('<i style="bottom:-6px;left:26px">🧣</i>');
+  if(cur.r >= 50) acc.push('<i style="top:-12px;right:-6px">☂️</i>');
+  if(cur.uv >= 5 && eff > 12) acc.push('<i style="top:22px;left:26px">🕶️</i>');
+  if(eff >= 27) acc.push('<i style="top:0;right:0">💧</i>');
+  $("petAv").innerHTML = PETS[petIdx] + acc.join("");
+  let line;
+  if(rk.level === "Yüksek") line = "Bugün hasta olma riski yüksek görünüyor. Boynunu sıcak tut, ben de yanına kıvrılırım 🤍";
+  else if(cur.r >= 60) line = "Dışarıda yağmur var, şemsiyeni unutma! Islanırsan üşürsün.";
+  else if(eff <= 0) line = "Dondurucu soğuk! Kalın mont, atkı, bere, eldiven, hepsini giy.";
+  else if(eff <= 8) line = "Hava soğuk, atkını boynuna iyice dola.";
+  else if(eff <= 15) line = "Serin ama güzel. Yanına bir hırka al, akşam ayazlar.";
+  else if(cur.uv >= 6) line = "Güneş çok kuvvetli, güneş kremi ve gözlük şart.";
+  else if(eff <= 22) line = "Tam bir yürüyüş havası! İnce bir ceket yeter.";
+  else line = "Hava sıcak, bol su iç ve gölgede kal.";
+  const pn = ($("petName").value || "").trim() || "Dostun";
+  $("petSay").innerHTML = `<b>${escapeHtml(pn)}:</b> ${SOUNDS[petIdx]}! ${escapeHtml(line)}`;
+}
+$("petAv").onclick = () => { petIdx = (petIdx + 1) % PETS.length; safeSet("ng_pet_idx", String(petIdx)); renderPet(); };
+$("petName").addEventListener("input", () => { safeSet("ng_pet_name", $("petName").value.trim()); renderPet(); });
+$("userName").addEventListener("input", () => { safeSet("ng_user_name", userNameVal()); renderGreeting(); });
+
+function sickRisk(d){
+  let s = 0; const why = [];
+  const eff = getEffectiveTemp(d);
+  const H = d.hrs && d.hrs.length ? d.hrs : [{f:d.f, r:d.r}];
+  const swing = Math.max(...H.map(x => x.f)) - Math.min(...H.map(x => x.f));
+  if(swing >= 8){ s += 2; why.push(`gün içinde sıcaklık ${Math.round(swing)}°C oynuyor (ani değişim)`); }
+  if(d.daily && d.daily.length > 1 && d.daily[1].max - d.daily[0].max <= -5){ s += 2; why.push("yarın bugünden belirgin şekilde soğuyor"); }
+  if(eff <= 5 && d.h >= 75){ s += 2; why.push("soğuk ve nemli hava"); }
+  else if(eff <= 8){ s += 1; why.push("hava soğuk"); }
+  if(d.w >= 25 && eff <= 12){ s += 1; why.push("rüzgar soğuğu keskinleştiriyor"); }
+  if(d.r >= 50 && eff <= 14){ s += 1; why.push("yağmur ve serinlik bir arada"); }
+  if(sickLog.length){
+    const avgF = sickLog.reduce((a, x) => a + x.f, 0) / sickLog.length;
+    const avgH = sickLog.reduce((a, x) => a + x.h, 0) / sickLog.length;
+    const tolF = sickLog.length > 1 ? 3 : 2.5, tolH = sickLog.length > 1 ? 15 : 10;
+    if(Math.abs(d.f - avgF) <= tolF && Math.abs(d.h - avgH) <= tolH){
+      s += 3; why.push(`daha önce hasta olduğun günlerin havasına benziyor (ortalama ${Math.round(avgF)}°C hissedilen, %${Math.round(avgH)} nem)`);
+    }
+  }
+  return {score:s, why, level: s >= 4 ? "Yüksek" : s >= 2 ? "Orta" : "Düşük"};
+}
+
+function renderRisk(){
+  if(!cur) return;
+  const rk = sickRisk(cur);
+  $("riskTag").textContent = "Risk: " + rk.level;
+  const tip = rk.level === "Düşük" ? "Bugün hava seni yormaz gibi görünüyor." : "Boynunu ve ayaklarını sıcak tut, bol su iç, katman ekle.";
+  $("riskWhy").textContent = (rk.why.length ? "Nedenler: " + rk.why.join(", ") + ". " : "") + tip;
+  const log = $("sickLog"); log.textContent = "";
+  sickLog.slice(-5).reverse().forEach(x => {
+    const i = sickLog.indexOf(x);
+    const row = document.createElement("div"); row.className = "slog";
+    const t = document.createElement("span");
+    t.textContent = `${new Date(x.date).toLocaleDateString("tr-TR")} · ${x.city} · ${x.symptom} · ${Math.round(x.f)}°C, %${Math.round(x.h)} nem`;
+    const b = document.createElement("button"); b.type = "button"; b.className = "icon-btn"; b.textContent = "✕";
+    b.setAttribute("aria-label", "Kaydı sil");
+    b.onclick = () => { sickLog.splice(i, 1); saveJSON("ng_sick_log", sickLog); renderRisk(); renderPet(); };
+    row.append(t, b); log.appendChild(row);
+  });
+}
+$("sickBtn").onclick = () => {
+  if(!cur) return;
+  sickLog.push({date:new Date().toISOString(), city:activeCity.name, f:cur.f, t:cur.t, h:cur.h, w:cur.w, r:cur.r, symptom:$("symptom").value});
+  if(sickLog.length > 50) sickLog.shift();
+  saveJSON("ng_sick_log", sickLog);
+  showToast("Geçmiş olsun 🤍 Bu havayı not aldım.");
+  renderRisk(); renderPet();
+};
+
+function renderFigure(){
+  if(!cur) return;
+  const p = pickWardrobeOutfit(cur);
+  const col = (x, f) => (x && /^#[0-9a-f]{3,8}$/i.test(x.color)) ? x.color : f;
+  const top = col(p.ust, "#e2e8f0"), bot = col(p.alt, "#475569"), out = p.dis ? col(p.dis, "#64748b") : null, shoe = col(p.ayakkabi, "#334155");
+  let g = '<svg viewBox="0 0 200 330" role="img" aria-label="Önerilen kombinin çizimi"><defs><linearGradient id="shd" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>';
+  g += '<ellipse cx="100" cy="318" rx="62" ry="7" fill="#000" opacity=".12"/>';
+  g += `<path d="M58 168h42l-3 124H68zM100 168h42l-8 124h-31z" fill="${bot}"/><path d="M58 168h42l-3 124H68zM100 168h42l-8 124h-31z" fill="url(#shd)"/>`;
+  g += `<path d="M64 290h34l4 20H54zM102 290h34l10 20h-48z" fill="${shoe}"/>`;
+  g += `<path d="M64 82h72l10 92H54z" fill="${top}"/><path d="M64 84L42 168l14 4 16-70zM136 84l22 84-14 4-16-70z" fill="${top}"/><path d="M64 82h72l10 92H54z" fill="url(#shd)"/>`;
+  g += '<circle cx="48" cy="176" r="8" fill="#f1c7a4"/><circle cx="152" cy="176" r="8" fill="#f1c7a4"/><rect x="92" y="64" width="16" height="20" rx="6" fill="#e9b996"/><circle cx="100" cy="42" r="23" fill="#f1c7a4"/><path d="M77 40c0-20 14-26 25-26 14 0 22 10 21 28-6-12-16-16-26-14-9 1-16 5-20 12z" fill="#3b2a20"/>';
+  if(out) g += `<path d="M60 82h38v108H50zM102 82h38l10 108h-48zM62 84L38 172l16 5 16-72zM138 84l24 88-16 5-16-72z" fill="${out}"/><path d="M60 82h38v108H50zM102 82h38l10 108h-48z" fill="url(#shd)"/><path d="M98 82v108M102 82v108" stroke="#000" stroke-opacity=".25"/>`;
+  const a = p.aksesuar, ac = col(a, "#94a3b8");
+  if(a && /atkı|bere|şal/i.test(a.name)) g += `<path d="M82 74h36v14H82z" fill="${ac}"/><path d="M88 86h10v30H88z" fill="${ac}"/>`;
+  if(a && /şemsiye/i.test(a.name)) g += `<path d="M118 40q40-38 80 0z" fill="${ac}"/><path d="M158 40v136" stroke="#64748b" stroke-width="3"/>`;
+  if(a && /gözlük/i.test(a.name)) g += '<rect x="84" y="38" width="14" height="9" rx="3" fill="#111"/><rect x="102" y="38" width="14" height="9" rx="3" fill="#111"/>';
+  g += "</svg>";
+  const items = [["Üst", p.ust], ["Alt", p.alt], ["Dış", p.dis], ["Ayakkabı", p.ayakkabi], ["Aksesuar", p.aksesuar]].filter(x => x[1]);
+  $("outfitFig").innerHTML = g + "<ul>" + items.map(([k, x]) => `<li><span class="dot" style="background:${col(x, "#94a3b8")}"></span><b>${k}:</b> ${escapeHtml(x.name)}</li>`).join("") + "</ul>";
+}
+
+/* ==========================================================================
+   YENİ: GİYDİM GEÇMİŞİ, GERİ BİLDİRİM, TAKVİM, BİLDİRİMLER
+   ========================================================================== */
+const FB = [
+  {s:-2, t:"🥶 Çok üşüdüm", e:"🥶", c:"cold"},
+  {s:-1, t:"😬 Biraz üşüdüm", e:"😬", c:"cold"},
+  {s:0,  t:"👌 Yeterli giyinmişim", e:"👌", c:"ok"},
+  {s:1,  t:"😅 Biraz terledim", e:"😅", c:"hot"},
+  {s:2,  t:"🥵 Çok terledim", e:"🥵", c:"hot"}
+];
+const CATS5 = ["ust","alt","dis","ayakkabi","aksesuar"];
+const CAT_LAB = {ust:"Üst", alt:"Alt", dis:"Dış", ayakkabi:"Ayakkabı", aksesuar:"Aksesuar"};
+let wearLog = loadJSON("ng_wear_log", {});
+if(!wearLog || typeof wearLog !== "object" || Array.isArray(wearLog)) wearLog = {};
+let wornDirty = false, fbPick = null, fbDay = "";
+let notif = Object.assign({tomorrow:true, fb:true, tTime:"23:00", fTime:"21:00"}, loadJSON("ng_notif", {}));
+const fbInfo = s => FB.find(x => x.s === s) || FB[2];
+function dayKey(dt){ dt = dt || new Date(); return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"); }
+function saveWear(){ saveJSON("ng_wear_log", wearLog); }
+
+/* Geri bildirimlerden öğrenilen algı ayarı (°C): üşüyen için negatif, terleyen için pozitif */
+function calibFor(d, skipKey){
+  const keys = Object.keys(wearLog).filter(k => k !== skipKey && wearLog[k].fb && wearLog[k].w).sort().reverse().slice(0, 14);
+  if(!keys.length) return 0;
+  let sw = 0, sv = 0;
+  keys.forEach((k, i) => {
+    const e = wearLog[k], w = (Math.abs(e.w.f - d.f) <= 6 ? 1 : 0.3) / (1 + i * 0.15);
+    sw += w; sv += w * ((e.cal || 0) + e.fb.score);
+  });
+  return Math.max(-4, Math.min(4, Math.round(sv / sw * 2) / 2));
+}
+
+function histCtx(d){
+  const keys = Object.keys(wearLog).filter(k => wearLog[k].fb && wearLog[k].w).sort().reverse();
+  const cal = calibFor(d);
+  const ot = e => CATS5.map(c => e.outfit && e.outfit[c]).filter(Boolean).join(", ");
+  const sim = keys.map(k => wearLog[k]).find(e => e.fb.score === 0 && Math.abs(e.w.f - d.f) <= 3 && ot(e));
+  const notes = keys.slice(0, 3).map(k => wearLog[k].fb.note).filter(Boolean);
+  let fb = "", pr = "";
+  if(cal){ fb += `Geri bildirimlerine göre algını ${cal > 0 ? "+" : ""}${cal}°C ayarladım. `; pr += `Geri bildirimlere göre kullanıcının algısı ${cal > 0 ? "+" : ""}${cal}°C ayarlandı (negatif: daha çok üşüyor). `; }
+  if(sim){ fb += `Benzer havada (${Math.round(sim.w.f)}°C) ${ot(sim)} giyip yeterli bulmuşsun.`; pr += `Benzer havada (${Math.round(sim.w.f)}°C) ${ot(sim)} giyip yeterli bulmuş. `; }
+  if(notes.length) pr += `Son notları: ${notes.map(n => '"' + n + '"').join("; ")}. `;
+  return {fallback: escapeHtml(fb.trim()), prompt: pr ? "Geçmiş geri bildirimler: " + pr + "Bunları doğal biçimde dikkate al." : ""};
+}
+
+function readWorn(){ const o = {}; CATS5.forEach(c => { o[c] = $("worn_" + c).value || ""; }); return o; }
+function ensureEntry(){
+  const k = dayKey();
+  if(!wearLog[k]) wearLog[k] = {city:activeCity.name, w:{t:cur.t, f:cur.f, h:cur.h, w:cur.w, r:cur.r}, sens:getSensitivity().level, ts:Date.now()};
+  return wearLog[k];
+}
+
+function renderLogCard(){
+  if(!cur) return;
+  const k = dayKey(), en = wearLog[k], p = pickWardrobeOutfit(cur);
+  if(!wornDirty){
+    const box = $("wornSel"); box.textContent = "";
+    CATS5.forEach(c => {
+      const wrap = document.createElement("div"), l = document.createElement("label"), sel = document.createElement("select");
+      l.textContent = CAT_LAB[c]; l.htmlFor = sel.id = "worn_" + c;
+      const none = document.createElement("option"); none.value = ""; none.textContent = "— yok —"; sel.appendChild(none);
+      const want = en && en.outfit ? en.outfit[c] : (p[c] ? p[c].name : "");
+      const names = wardrobe.filter(x => x.cat === c).map(x => x.name);
+      if(want && !names.includes(want)) names.push(want);
+      names.forEach(n => { const o = document.createElement("option"); o.value = o.textContent = n; sel.appendChild(o); });
+      sel.value = want || "";
+      sel.onchange = () => { wornDirty = true; };
+      wrap.append(l, sel); box.appendChild(wrap);
+    });
+  }
+  if(fbDay !== k){ fbDay = k; fbPick = en && en.fb ? en.fb.score : null; $("fbNote").value = en && en.fb ? en.fb.note || "" : ""; }
+  const chips = $("fbChips"); chips.textContent = "";
+  FB.forEach(f => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (fbPick === f.s ? " active" : ""); b.textContent = f.t;
+    b.setAttribute("aria-pressed", fbPick === f.s ? "true" : "false");
+    b.onclick = () => { fbPick = f.s; renderLogCard(); };
+    chips.appendChild(b);
+  });
+  $("logTag").textContent = en ? (en.fb ? "Kaydedildi ✓" : "Giyildi ✓") : "Kayıt yok";
+  const cal = calibFor(cur);
+  $("calibNote").textContent = cal ? `Geri bildirimlerine göre algın ${cal > 0 ? "+" : ""}${cal}°C ayarlandı; öneriler buna göre yapılıyor.` : "Geri bildirim verdikçe öneriler sana göre ayarlanır.";
+}
+$("wearBtn").onclick = () => {
+  if(!cur) return;
+  const e = ensureEntry(); e.outfit = readWorn(); wornDirty = false; saveWear();
+  showToast("Bugünün kombinini kaydettim 👗"); renderLogCard(); renderCalendar();
+};
+$("fbBtn").onclick = () => {
+  if(!cur) return;
+  if(fbPick === null){ showToast("Önce nasıl hissettiğini seç."); return; }
+  const k = dayKey(), e = ensureEntry();
+  if(!e.outfit) e.outfit = readWorn();
+  e.cal = calibFor(cur, k);
+  e.fb = {score:fbPick, note:$("fbNote").value.trim().slice(0, 140)};
+  wornDirty = false; saveWear();
+  showToast("Teşekkürler 🤍 Önerileri buna göre ayarlayacağım.");
+  updateSensitivityUI(); renderCalendar();
+};
+
+/* ---- Takvim ---- */
+let calY = new Date().getFullYear(), calM = new Date().getMonth(), calSel = dayKey();
+function renderCalendar(){
+  const g = $("calGrid"); g.textContent = "";
+  $("calTitle").textContent = new Date(calY, calM, 1).toLocaleDateString("tr-TR", {month:"long", year:"numeric"});
+  const lead = (new Date(calY, calM, 1).getDay() + 6) % 7, days = new Date(calY, calM + 1, 0).getDate(), today = dayKey();
+  for(let i = 0; i < lead; i++) g.appendChild(document.createElement("span"));
+  for(let d = 1; d <= days; d++){
+    const k = calY + "-" + String(calM + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0"), e = wearLog[k];
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "cal-day" + (e ? (e.fb ? " fb-" + fbInfo(e.fb.score).c : " worn") : "") + (k === today ? " today" : "") + (k === calSel ? " sel" : "");
+    b.setAttribute("aria-label", d + ". gün" + (e ? (e.fb ? ", " + fbInfo(e.fb.score).t : ", kombin kaydedildi") : ""));
+    const n = document.createElement("span"); n.textContent = d; b.appendChild(n);
+    if(e){ const m = document.createElement("i"); m.textContent = e.fb ? fbInfo(e.fb.score).e : "👗"; b.appendChild(m); }
+    b.onclick = () => { calSel = k; renderCalendar(); };
+    g.appendChild(b);
+  }
+  renderDayDetail();
+}
+function renderDayDetail(){
+  const box = $("calDetail"); box.textContent = "";
+  const add = (tag, txt) => { const x = document.createElement(tag); x.textContent = txt; box.appendChild(x); return x; };
+  add("h3", new Date(calSel + "T12:00:00").toLocaleDateString("tr-TR", {day:"numeric", month:"long", weekday:"long"}));
+  const e = wearLog[calSel];
+  if(!e){ add("p", "Bu güne ait kayıt yok."); return; }
+  add("p", `${e.city} · ${Math.round(e.w.t)}°C, hissedilen ${Math.round(e.w.f)}°C · rüzgar ${Math.round(e.w.w)} km/s · yağmur %${Math.round(e.w.r)} · nem %${Math.round(e.w.h)}`);
+  const o = e.outfit ? CATS5.map(c => e.outfit[c] ? CAT_LAB[c] + ": " + e.outfit[c] : "").filter(Boolean).join(" · ") : "";
+  if(o) add("p", "👗 " + o);
+  if(e.fb) add("p", fbInfo(e.fb.score).t + (e.fb.note ? ` · “${e.fb.note}”` : ""));
+  const del = add("button", "Kaydı sil"); del.type = "button"; del.className = "icon-btn";
+  del.onclick = () => { delete wearLog[calSel]; saveWear(); wornDirty = false; fbDay = ""; renderCalendar(); updateSensitivityUI(); };
+}
+$("calPrev").onclick = () => { calM--; if(calM < 0){ calM = 11; calY--; } renderCalendar(); };
+$("calNext").onclick = () => { calM++; if(calM > 11){ calM = 0; calY++; } renderCalendar(); };
+
+/* ---- Bildirimler ---- */
+const notifOK = () => "Notification" in window;
+const minsOf = t => { const m = /^(\d\d):(\d\d)$/.exec(t || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; };
+function renderNotifUI(){
+  $("nTomorrow").checked = !!notif.tomorrow; $("nFb").checked = !!notif.fb;
+  $("nTTime").value = notif.tTime; $("nFTime").value = notif.fTime;
+  const st = !notifOK() ? "Bu tarayıcı bildirimleri desteklemiyor." : Notification.permission === "granted" ? "Bildirimler açık ✓" : Notification.permission === "denied" ? "Bildirim izni engellenmiş; tarayıcı ayarlarından açabilirsin." : "Bildirimler kapalı.";
+  $("notifState").textContent = st;
+}
+function saveNotif(){
+  notif = {tomorrow:$("nTomorrow").checked, fb:$("nFb").checked, tTime:$("nTTime").value || "23:00", fTime:$("nFTime").value || "21:00"};
+  saveJSON("ng_notif", notif);
+}
+["nTomorrow","nFb","nTTime","nFTime"].forEach(id => $(id).addEventListener("change", () => { saveNotif(); checkNotifs(); }));
+async function notify(title, body, tag, hash){
+  try{
+    let reg = null;
+    try{ reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null; }catch(e){}
+    if(reg){ await reg.showNotification(title, {body, tag, data:{hash}}); return true; }
+    const n = new Notification(title, {body, tag});
+    n.onclick = () => { window.focus(); handleHash(hash); n.close(); };
+    return true;
+  }catch(e){ return false; }
+}
+function tomorrowMsg(){
+  const t = cur.daily[1], sens = getSensitivity(), who = userNameVal() || hitapNow;
+  const eff = (t.min + t.max) / 2 + sens.offset + calibFor(cur), rain = t.r >= 40;
+  const lead = {1:"Çabuk üşüdüğünü unutmadım,", 2:"Akşam serinliğini bilirim,", 3:"Hazırlıklı olalım,", 4:"Sen zaten pek üşümezsin ama", 5:"Sobacığım,"}[sens.level];
+  const adv = eff <= 0 ? "Kalın mont, atkı, bere ve eldiven hazırla" : eff <= 8 ? "Kalın bir mont ve atkıyı ayır" : eff <= 15 ? "Ceket veya hırkanı hazırla" : eff <= 22 ? "İnce bir ceket yeter" : "Hafif ve ferah bir şeyler seç";
+  return {title:`🌙 ${who}, yarın için hazırlık`, body:`${lead} yarın ${Math.round(t.min)}° ile ${Math.round(t.max)}° arası${rain ? ", yağmur ihtimali %" + Math.round(t.r) : ""}. ${adv}${rain ? ", şemsiyeyi de çantaya at" : ""}.`};
+}
+let notifBusy = false;
+async function checkNotifs(){
+  if(notifBusy || !notifOK() || Notification.permission !== "granted") return;
+  notifBusy = true;
+  try{ await checkNotifsInner(); }finally{ notifBusy = false; }
+}
+async function checkNotifsInner(){
+  const now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), k = dayKey(now);
+  const sent = loadJSON("ng_notif_sent", {}), tf = minsOf(notif.fTime), tt = minsOf(notif.tTime);
+  if(notif.fb && tf !== null && mins >= tf && sent.fb !== k){
+    if(wearLog[k] && wearLog[k].fb){ sent.fb = k; saveJSON("ng_notif_sent", sent); }
+    else{
+      const pn = ($("petName").value || "").trim();
+      if(await notify(`🌙 ${userNameVal() || hitapNow}, bugün nasıldı?`, `Kombinin sana nasıl hissettirdi? Üşüdün mü, terledin mi, tam kararında mıydı?${pn ? " " + pn + " merak ediyor 🐾" : ""}`, "ng-fb", "#geribildirim")){ sent.fb = k; saveJSON("ng_notif_sent", sent); }
+    }
+  }
+  if(notif.tomorrow && tt !== null && cur && cur.daily && cur.daily.length > 1 && mins >= tt && sent.tm !== k){
+    const m = tomorrowMsg();
+    if(await notify(m.title, m.body, "ng-tomorrow", "#yarin")){ sent.tm = k; saveJSON("ng_notif_sent", sent); }
+  }
+}
+$("notifBtn").onclick = async () => {
+  if(!notifOK()){ showToast("Bu tarayıcı bildirimleri desteklemiyor."); return; }
+  try{ await Notification.requestPermission(); }catch(e){}
+  renderNotifUI(); checkNotifs();
+};
+$("notifTest").onclick = async () => {
+  if(!notifOK() || Notification.permission !== "granted"){ showToast("Önce bildirimleri aç."); return; }
+  showToast((await notify("🔔 Deneme", "Bildirimler çalışıyor, harika!", "ng-test", "")) ? "Deneme bildirimi gönderildi." : "Bildirim gönderilemedi.");
+};
+$("icsBtn").onclick = () => {
+  const pad = n => String(n).padStart(2, "0"), now = new Date();
+  const ds = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate());
+  const stamp = now.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", base = location.href.split("#")[0];
+  const ev = (id, time, sum, desc, hash) => ["BEGIN:VEVENT", `UID:${id}@ne-giysem`, `DTSTAMP:${stamp}`, `DTSTART:${ds}T${(time || "21:00").replace(":", "")}00`, "DURATION:PT10M", "RRULE:FREQ=DAILY", `SUMMARY:${sum}`, `DESCRIPTION:${desc}`, `URL:${base}${hash}`, "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", `DESCRIPTION:${sum}`, "END:VALARM", "END:VEVENT"].join("\r\n");
+  const txt = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ne Giysem//TR", ev("fb", notif.fTime, "Ne Giysem: bugün nasıldı?", "Kombinin nasıl hissettirdi? Geri bildirimini ver.", "#geribildirim"), ev("tm", notif.tTime, "Ne Giysem: yarının havası", "Yarın için hava ve kombine bak.", "#yarin"), "END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([txt], {type:"text/calendar"})); a.download = "ne-giysem-hatirlaticilar.ics";
+  document.body.appendChild(a); a.click(); a.remove(); showToast("Hatırlatıcı dosyası indirildi; açıp takvimine ekle.");
+};
+function handleHash(h){
+  if(h !== "#geribildirim" && h !== "#yarin") return;
+  const b = document.querySelector('.tab-btn[data-tab="weather"]'); if(b) b.click();
+  const t = $(h === "#geribildirim" ? "logCard" : "tab-weather"); if(t) t.scrollIntoView({behavior:"smooth", block:"start"});
+}
+window.addEventListener("hashchange", () => handleHash(location.hash));
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message", e => handleHash(e.data && e.data.hash));
+  if(location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+document.addEventListener("visibilitychange", () => { if(!document.hidden) checkNotifs(); });
+setInterval(checkNotifs, 30000);
+renderNotifUI(); renderCalendar(); handleHash(location.hash);
+
+renderGreeting();
+setInterval(renderGreeting, 300000);
+
+/* Başlangıç Yüklemeleri */
+renderWardrobe();
+updateSensitivityUI();
 load(activeCity);
-    </script>
+</script>
 </body>
 </html>
